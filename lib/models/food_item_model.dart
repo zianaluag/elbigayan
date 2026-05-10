@@ -1,0 +1,70 @@
+import 'dart:convert';
+import 'package:cloud_firestore/cloud_firestore.dart';
+
+class FoodItem {
+  String? id;
+  String userId;
+  String userName;
+  String title;
+  String description;
+  String category;
+  int quantity;
+  DateTime expirationDate;
+  DateTime? createdAt;
+  String status;
+  String? imageUrl;
+  List<String> interestedUsers;
+
+  FoodItem({
+    this.id,
+    required this.userId,
+    required this.userName,
+    required this.title,
+    required this.description,
+    required this.category,
+    required this.quantity,
+    required this.expirationDate,
+    this.createdAt,
+    this.status = "Available",
+    this.imageUrl,
+    this.interestedUsers = const [],
+  });
+
+  factory FoodItem.fromJson(Map<String, dynamic> json) {
+    return FoodItem(
+      id: json['id'],
+      userId: json['userId'] ?? '',
+      userName: json['userName'] ?? 'Anonymous',
+      title: json['title'] ?? '',
+      description: json['description'] ?? '',
+      category: json['category'] ?? '',
+      quantity: json['quantity'] ?? 1,
+      expirationDate: (json['expirationDate'] as Timestamp).toDate(),
+      createdAt: json['createdAt'] != null ? (json['createdAt'] as Timestamp).toDate() : DateTime.now(),
+      status: json['status'] ?? 'Available',
+      imageUrl: json['imageUrl'],
+      interestedUsers: List<String>.from(json['interestedUsers'] ?? []),
+    );
+  }
+  
+ static List<FoodItem> fromJsonArray(String jsonData) {
+    final Iterable<dynamic> data = jsonDecode(jsonData);
+    return data.map<FoodItem>((dynamic d) => FoodItem.fromJson(d)).toList();
+  }
+  
+  Map<String, dynamic> toJson() {
+    return {
+      'userId': userId,
+      'userName': userName,
+      'title': title,
+      'description': description,
+      'category': category,
+      'quantity': quantity,
+      'expirationDate': Timestamp.fromDate(expirationDate),
+      'createdAt': createdAt != null ? Timestamp.fromDate(createdAt!) : FieldValue.serverTimestamp(),
+      'status': status,
+      'imageUrl': imageUrl,
+      'interestedUsers': interestedUsers,
+    };
+  }
+}
