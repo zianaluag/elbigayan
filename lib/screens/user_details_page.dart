@@ -6,10 +6,10 @@ class UserDetailsPage extends StatefulWidget {
   const UserDetailsPage({super.key, required this.user});
 
   @override
-  UserDetailsPageState createState() => UserDetailsPageState();
+  State<UserDetailsPage> createState() => _UserDetailsPageState();
 }
 
-class UserDetailsPageState extends State<UserDetailsPage> {
+class _UserDetailsPageState extends State<UserDetailsPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
