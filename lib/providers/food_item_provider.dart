@@ -1,6 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
-import 'package:cmsc23_project/api/firebase_food_item_api.dart';
+import '../api/firebase_food_item_api.dart';
 import '../models/food_item_model.dart';
 
 class FoodItemProvider with ChangeNotifier {

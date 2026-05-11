@@ -1,4 +1,4 @@
-import 'package:cmsc23_project/api/firebase_auth_api.dart';
+import '../api/firebase_auth_api.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
