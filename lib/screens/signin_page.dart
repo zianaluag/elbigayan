@@ -15,6 +15,7 @@ class _SignInPageState extends State<SignInPage> {
   String? email;
   String? password;
   bool showSignInErrorMessage = false;
+  bool _isLoading = false;
 
   @override
   Widget build(BuildContext context) {
@@ -95,24 +96,29 @@ class _SignInPageState extends State<SignInPage> {
   );
 
   Widget get submitButton => ElevatedButton(
-    onPressed: () async {
-      if (_formKey.currentState!.validate()) {
-        _formKey.currentState!.save();
-        String? message = await context.read<UserAuthProvider>().signIn(
-          email!,
-          password!,
-        );
-
-        setState(() {
-          if (message != null && message.isNotEmpty) {
-            showSignInErrorMessage = true;
-          } else {
-            showSignInErrorMessage = false;
-          }
-        });
-      }
-    },
-    child: const Text("Sign In"),
+    onPressed: _isLoading
+        ? null
+        : () async {
+            if (_formKey.currentState!.validate()) {
+              _formKey.currentState!.save();
+              setState(() => _isLoading = true);
+              String? message = await context.read<UserAuthProvider>().signIn(
+                email!,
+                password!,
+              );
+              setState(() {
+                _isLoading = false;
+                showSignInErrorMessage = message != null && message.isNotEmpty;
+              });
+            }
+          },
+    child: _isLoading
+        ? const SizedBox(
+            height: 16,
+            width: 16,
+            child: CircularProgressIndicator(strokeWidth: 2),
+          )
+        : const Text("Sign In"),
   );
 
   Widget get signUpButton => Padding(
