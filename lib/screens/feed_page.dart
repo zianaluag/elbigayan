@@ -17,7 +17,15 @@ class FeedPage extends StatefulWidget {
 
 class _FeedPageState extends State<FeedPage> {
   String _selectedFilter = 'All';
-  final List<String> _categories = ['All', 'Vegan', 'Home-Cooked', 'Raw Ingredients', 'Halal', 'Snack', 'Other'];
+  final List<String> _categories = [
+    'All',
+    'Vegan',
+    'Home-Cooked',
+    'Raw Ingredients',
+    'Halal',
+    'Snack',
+    'Other',
+  ];
 
   @override
   void initState() {
@@ -41,10 +49,14 @@ class _FeedPageState extends State<FeedPage> {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text(isCurrentlyInterested ? "Remove Interest?" : "Confirm Interest"),
-        content: Text(isCurrentlyInterested 
-          ? "Do you want to stop being interested in ${item.title}?" 
-          : "Are you sure you want to express interest in ${item.title}?"),
+        title: Text(
+          isCurrentlyInterested ? "Remove Interest?" : "Confirm Interest",
+        ),
+        content: Text(
+          isCurrentlyInterested
+              ? "Do you want to stop being interested in ${item.title}?"
+              : "Are you sure you want to express interest in ${item.title}?",
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
@@ -52,7 +64,11 @@ class _FeedPageState extends State<FeedPage> {
           ),
           TextButton(
             onPressed: () {
-              context.read<FoodItemProvider>().toggleInterest(item.id!, widget.user.uid, isCurrentlyInterested);
+              context.read<FoodItemProvider>().toggleInterest(
+                item.id!,
+                widget.user.uid,
+                isCurrentlyInterested,
+              );
               Navigator.pop(context);
             },
             child: const Text("Confirm"),
@@ -67,7 +83,9 @@ class _FeedPageState extends State<FeedPage> {
       padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 10),
       itemCount: docs.length,
       itemBuilder: ((context, index) {
-        FoodItem foodItem = FoodItem.fromJson(docs[index].data() as Map<String, dynamic>);
+        FoodItem foodItem = FoodItem.fromJson(
+          docs[index].data() as Map<String, dynamic>,
+        );
         foodItem.id = docs[index].id;
         bool isInterested = foodItem.interestedUsers.contains(widget.user.uid);
 
@@ -78,7 +96,11 @@ class _FeedPageState extends State<FeedPage> {
             color: const Color(0xFFF2F2F2),
             borderRadius: BorderRadius.circular(15),
             boxShadow: [
-              BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 5, offset: const Offset(0, 2)),
+              BoxShadow(
+                color: Colors.black.withOpacity(0.05),
+                blurRadius: 5,
+                offset: const Offset(0, 2),
+              ),
             ],
           ),
           child: Row(
@@ -87,9 +109,12 @@ class _FeedPageState extends State<FeedPage> {
               Container(
                 width: 100,
                 height: 100,
-                decoration: BoxDecoration(borderRadius: BorderRadius.circular(10), color: Colors.grey[300]),
-                child: foodItem.imageUrl != null 
-                    ? Image.network(foodItem.imageUrl!, fit: BoxFit.cover) 
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(10),
+                  color: Colors.grey[300],
+                ),
+                child: foodItem.imageUrl != null
+                    ? Image.network(foodItem.imageUrl!, fit: BoxFit.cover)
                     : const Icon(Icons.broken_image, color: Colors.grey),
               ),
               const SizedBox(width: 12),
@@ -99,58 +124,150 @@ class _FeedPageState extends State<FeedPage> {
                   children: [
                     Row(
                       children: [
-                        const CircleAvatar(radius: 8, backgroundColor: Colors.black, child: Icon(Icons.person, size: 10, color: Colors.orange)),
+                        const CircleAvatar(
+                          radius: 8,
+                          backgroundColor: Colors.black,
+                          child: Icon(
+                            Icons.person,
+                            size: 10,
+                            color: Colors.orange,
+                          ),
+                        ),
                         const SizedBox(width: 5),
                         Text(
                           "${foodItem.userName} | ${_getTimeAgo(foodItem.createdAt)} | ${foodItem.interestedUsers.length} INTERESTED",
-                          style: const TextStyle(fontSize: 9, fontWeight: FontWeight.bold, color: Colors.grey),
+                          style: const TextStyle(
+                            fontSize: 9,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.grey,
+                          ),
                         ),
                       ],
                     ),
                     const SizedBox(height: 4),
                     Row(
                       children: [
-                        Text(foodItem.title, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-                        const SizedBox(width: 5),
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
-                          decoration: BoxDecoration(color: Colors.blue[100], borderRadius: BorderRadius.circular(3)),
-                          child: Text("${foodItem.quantity}x", style: const TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: Colors.blue)),
+                        Text(
+                          foodItem.title,
+                          style: const TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
                         const SizedBox(width: 5),
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
-                          decoration: BoxDecoration(color: Colors.yellow[700], borderRadius: BorderRadius.circular(3)),
-                          child: Text(foodItem.category.toLowerCase(), style: const TextStyle(fontSize: 8, fontWeight: FontWeight.bold, color: Colors.white)),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 5,
+                            vertical: 2,
+                          ),
+                          decoration: BoxDecoration(
+                            color: Colors.blue[100],
+                            borderRadius: BorderRadius.circular(3),
+                          ),
+                          child: Text(
+                            "${foodItem.quantity}x",
+                            style: const TextStyle(
+                              fontSize: 10,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.blue,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 5),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 5,
+                            vertical: 2,
+                          ),
+                          decoration: BoxDecoration(
+                            color: Colors.yellow[700],
+                            borderRadius: BorderRadius.circular(3),
+                          ),
+                          child: Text(
+                            foodItem.category.toLowerCase(),
+                            style: const TextStyle(
+                              fontSize: 8,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.white,
+                            ),
+                          ),
                         ),
                       ],
                     ),
                     const SizedBox(height: 2),
-                    Text(foodItem.description, style: const TextStyle(fontSize: 11, color: Colors.black87)),
+                    Text(
+                      foodItem.description,
+                      style: const TextStyle(
+                        fontSize: 11,
+                        color: Colors.black87,
+                      ),
+                    ),
                     const SizedBox(height: 10),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         ElevatedButton(
-                          onPressed: () => _confirmInterest(foodItem, isInterested),
+                          onPressed: () =>
+                              _confirmInterest(foodItem, isInterested),
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: isInterested ? Colors.red : const Color(0xFF8B3A3A),
+                            backgroundColor: isInterested
+                                ? Colors.red
+                                : const Color(0xFF8B3A3A),
                             foregroundColor: Colors.white,
                             padding: const EdgeInsets.symmetric(horizontal: 16),
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(8),
+                            ),
                           ),
-                          child: Text(isInterested ? "UNINTERESTED" : "INTERESTED", style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
+                          child: Text(
+                            isInterested ? "UNINTERESTED" : "INTERESTED",
+                            style: const TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
                         ),
-                        if (isMyPostsTab) 
+                        if (isMyPostsTab)
                           Row(
                             children: [
                               IconButton(
                                 icon: const Icon(Icons.edit, size: 20),
-                                onPressed: () => showDialog(context: context, builder: (context) => PostModal(type: 'Edit', item: foodItem)),
+                                onPressed: () => showDialog(
+                                  context: context,
+                                  builder: (context) =>
+                                      PostModal(type: 'Edit', item: foodItem),
+                                ),
                               ),
                               IconButton(
-                                icon: const Icon(Icons.delete, size: 20, color: Colors.red),
-                                onPressed: () => context.read<FoodItemProvider>().deleteFoodItem(foodItem.id!),
+                                icon: const Icon(
+                                  Icons.delete,
+                                  size: 20,
+                                  color: Colors.red,
+                                ),
+                                onPressed: () => showDialog(
+                                  context: context,
+                                  builder: (context) => AlertDialog(
+                                    title: const Text("Delete Post"),
+                                    content: Text(
+                                      "Are you sure you want to delete '${foodItem.title}'?",
+                                    ),
+                                    actions: [
+                                      TextButton(
+                                        onPressed: () => Navigator.pop(context),
+                                        child: const Text("Cancel"),
+                                      ),
+                                      TextButton(
+                                        onPressed: () {
+                                          context
+                                              .read<FoodItemProvider>()
+                                              .deleteFoodItem(foodItem.id!);
+                                          Navigator.pop(context);
+                                        },
+                                        child: const Text("Delete"),
+                                      ),
+                                    ],
+                                  ),
+                                ),
                               ),
                             ],
                           ),
@@ -168,7 +285,9 @@ class _FeedPageState extends State<FeedPage> {
 
   @override
   Widget build(BuildContext context) {
-    Stream<QuerySnapshot>? foodItemsStream = context.watch<FoodItemProvider>().foodItemStream;
+    Stream<QuerySnapshot>? foodItemsStream = context
+        .watch<FoodItemProvider>()
+        .foodItemStream;
 
     return DefaultTabController(
       length: 3,
@@ -189,12 +308,16 @@ class _FeedPageState extends State<FeedPage> {
               Container(
                 height: 50,
                 width: 50,
-                decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
+                decoration: const BoxDecoration(
+                  color: Colors.white,
+                  shape: BoxShape.circle,
+                ),
                 clipBehavior: Clip.hardEdge,
                 child: Image.asset(
-                  'lib/assets/elbigayan_logo.png', 
+                  'lib/assets/elbigayan_logo.png',
                   fit: BoxFit.cover,
-                  errorBuilder: (context, error, stackTrace) => const Icon(Icons.restaurant, color: Color(0xFF8B3A3A)),
+                  errorBuilder: (context, error, stackTrace) =>
+                      const Icon(Icons.restaurant, color: Color(0xFF8B3A3A)),
                 ),
               ),
             ],
@@ -219,17 +342,33 @@ class _FeedPageState extends State<FeedPage> {
                 alignment: Alignment.centerRight,
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 10),
-                  decoration: BoxDecoration(color: const Color(0xFF8B3A3A), borderRadius: BorderRadius.circular(5)),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF8B3A3A),
+                    borderRadius: BorderRadius.circular(5),
+                  ),
                   child: DropdownButtonHideUnderline(
                     child: DropdownButton<String>(
                       value: _selectedFilter,
-                      icon: const Icon(Icons.arrow_drop_down, color: Colors.white),
+                      icon: const Icon(
+                        Icons.arrow_drop_down,
+                        color: Colors.white,
+                      ),
                       dropdownColor: const Color(0xFF8B3A3A),
-                      style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 12),
-                      items: _categories.map((c) => DropdownMenuItem(value: c, child: Text(c))).toList(),
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 12,
+                      ),
+                      items: _categories
+                          .map(
+                            (c) => DropdownMenuItem(value: c, child: Text(c)),
+                          )
+                          .toList(),
                       onChanged: (val) {
                         setState(() => _selectedFilter = val!);
-                        context.read<FoodItemProvider>().fetchFoodItems(_selectedFilter);
+                        context.read<FoodItemProvider>().fetchFoodItems(
+                          _selectedFilter,
+                        );
                       },
                     ),
                   ),
@@ -240,16 +379,33 @@ class _FeedPageState extends State<FeedPage> {
               child: StreamBuilder(
                 stream: foodItemsStream,
                 builder: (context, snapshot) {
-                  if (snapshot.hasError) return Center(child: Text("Error: ${snapshot.error}"));
-                  if (snapshot.connectionState == ConnectionState.waiting) return const Center(child: CircularProgressIndicator());
-                  if (!snapshot.hasData || snapshot.data?.docs.isEmpty == true) return const Center(child: Text("No Items Found"));
+                  if (snapshot.hasError)
+                    return Center(child: Text("Error: ${snapshot.error}"));
+                  if (snapshot.connectionState == ConnectionState.waiting)
+                    return const Center(child: CircularProgressIndicator());
+                  if (!snapshot.hasData || snapshot.data?.docs.isEmpty == true)
+                    return const Center(child: Text("No Items Found"));
 
                   var allDocs = snapshot.data!.docs;
-                  var community = allDocs.where((d) => (d.data() as Map<String, dynamic>)['userId'] != widget.user.uid).toList();
-                  var mine = allDocs.where((d) => (d.data() as Map<String, dynamic>)['userId'] == widget.user.uid).toList();
+                  var community = allDocs
+                      .where(
+                        (d) =>
+                            (d.data() as Map<String, dynamic>)['userId'] !=
+                            widget.user.uid,
+                      )
+                      .toList();
+                  var mine = allDocs
+                      .where(
+                        (d) =>
+                            (d.data() as Map<String, dynamic>)['userId'] ==
+                            widget.user.uid,
+                      )
+                      .toList();
                   var interested = allDocs.where((d) {
                     var data = d.data() as Map<String, dynamic>;
-                    return (List<String>.from(data['interestedUsers'] ?? [])).contains(widget.user.uid);
+                    return (List<String>.from(
+                      data['interestedUsers'] ?? [],
+                    )).contains(widget.user.uid);
                   }).toList();
 
                   return TabBarView(
@@ -265,7 +421,10 @@ class _FeedPageState extends State<FeedPage> {
           ],
         ),
         floatingActionButton: FloatingActionButton(
-          onPressed: () => showDialog(context: context, builder: (context) => const PostModal(type: 'Add')),
+          onPressed: () => showDialog(
+            context: context,
+            builder: (context) => const PostModal(type: 'Add'),
+          ),
           backgroundColor: const Color(0xFF8B3A3A),
           foregroundColor: Colors.white,
           child: const Icon(Icons.add),
