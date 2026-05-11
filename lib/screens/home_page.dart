@@ -1,15 +1,9 @@
-/*
-  Created by: Claizel Coubeili Cepe
-  Date: updated April 26, 2023
-  Description: Sample todo app with Firebase 
-*/
-
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import '../screens/expense_page.dart';
-import '../providers/auth_provider.dart';
-import '../screens/signin_page.dart';
+import 'package:cmsc23_project/providers/auth_provider.dart';
+import 'signin_page.dart';
+import 'feed_page.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -38,8 +32,7 @@ class _HomePageState extends State<HomePage> {
           return const SignInPage();
         }
 
-        // if user is logged in, display the scaffold containing the streambuilder for the todos
-        return ExpensePage(user: snapshot.data!);
+        return FeedPage(user: snapshot.data!);
       },
     );
   }

@@ -7,15 +7,15 @@ import '../providers/food_item_provider.dart';
 import 'modal_post.dart';
 import 'drawer.dart';
 
-class ExpensePage extends StatefulWidget {
+class FeedPage extends StatefulWidget {
   final User user;
-  const ExpensePage({super.key, required this.user});
+  const FeedPage({super.key, required this.user});
 
   @override
-  State<ExpensePage> createState() => _ExpensePageState();
+  State<FeedPage> createState() => _FeedPageState();
 }
 
-class _ExpensePageState extends State<ExpensePage> {
+class _FeedPageState extends State<FeedPage> {
   String _selectedFilter = 'All';
   final List<String> _categories = ['All', 'Vegan', 'Home-Cooked', 'Raw Ingredients', 'Halal', 'Snack', 'Other'];
 
