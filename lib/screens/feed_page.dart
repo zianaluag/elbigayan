@@ -78,7 +78,7 @@ class _FeedPageState extends State<FeedPage> {
             color: const Color(0xFFF2F2F2),
             borderRadius: BorderRadius.circular(15),
             boxShadow: [
-              BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 5, offset: const Offset(0, 2)),
+              BoxShadow(color: Colors.black.withValues(alpha: 0.05), blurRadius: 5, offset: const Offset(0, 2)),
             ],
           ),
           child: Row(
