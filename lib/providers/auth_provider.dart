@@ -25,7 +25,7 @@ class UserAuthProvider with ChangeNotifier {
     return error;
   }
 
-Future<String?> signUp(
+  Future<String?> signUp(
     String email,
     String password,
     String firstName,
@@ -43,8 +43,9 @@ Future<String?> signUp(
     return error;
   }
 
-  Future<void> signOut() async {
-    await _authService.signOut();
+  Future<String?> signOut() async {
+    String? error = await _authService.signOut();
     notifyListeners();
+    return error;
   }
 }

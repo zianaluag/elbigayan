@@ -57,11 +57,12 @@ class FirebaseAuthApi {
     }
   }
 
-  Future<void> signOut() async {
+  Future<String?> signOut() async {
     try {
       await auth.signOut();
+      return null;
     } on FirebaseAuthException catch (e) {
-      print("${e.code}: ${e.message}");
+      return "${e.code}: ${e.message}";
     }
   }
 }
