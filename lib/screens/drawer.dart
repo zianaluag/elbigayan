@@ -21,7 +21,7 @@ class _DrawerWidgetState extends State<DrawerWidget> {
         children: [
           DrawerHeader(child: Text(widget.user!.email!)),
           ListTile(
-            title: const Text('Expenses'),
+            title: const Text('Feed'),
             onTap: () => Navigator.popUntil(context, ModalRoute.withName('/')),
           ),
           ListTile(
