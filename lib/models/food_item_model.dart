@@ -39,7 +39,9 @@ class FoodItem {
       description: json['description'] ?? '',
       category: json['category'] ?? '',
       quantity: json['quantity'] ?? 1,
-      expirationDate: (json['expirationDate'] as Timestamp).toDate(),
+      expirationDate: json['expirationDate'] != null
+        ? (json['expirationDate'] as Timestamp).toDate()
+        : DateTime.now(),
       createdAt: json['createdAt'] != null ? (json['createdAt'] as Timestamp).toDate() : DateTime.now(),
       status: json['status'] ?? 'Available',
       imageUrl: json['imageUrl'],
