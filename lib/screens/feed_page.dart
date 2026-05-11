@@ -192,7 +192,7 @@ class _FeedPageState extends State<FeedPage> {
                 decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
                 clipBehavior: Clip.hardEdge,
                 child: Image.asset(
-                  'assets/elbigayan_logo.png', 
+                  'lib/assets/elbigayan_logo.png', 
                   fit: BoxFit.cover,
                   errorBuilder: (context, error, stackTrace) => const Icon(Icons.restaurant, color: Color(0xFF8B3A3A)),
                 ),
