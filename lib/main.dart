@@ -1,10 +1,9 @@
-
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'firebase_options.dart';
-import 'providers/food_item_provider.dart';
 import 'providers/auth_provider.dart';
+import 'providers/food_item_provider.dart';
 import 'screens/home_page.dart';
 
 Future<void> main() async {
@@ -28,11 +27,9 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'Elbigayan',
-      theme: ThemeData(
-        primarySwatch: Colors.red, // Or your custom color
-      ),
-      // MAKE SURE THIS IS HOMEPAGE:
-      home: const HomePage(), 
+      initialRoute: '/',
+      routes: {'/': (context) => const HomePage()},
+      theme: ThemeData(primarySwatch: Colors.green),
     );
   }
 }
