@@ -136,7 +136,13 @@ class _PostModalState extends State<PostModal> {
         ),
         TextButton(
           onPressed: () {
-            if (_formKey.currentState!.validate() && _selectedDate != null) {
+            if (_selectedDate == null) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(content: Text("Please pick an expiry date")),
+              );
+              return;
+            }
+            if (_formKey.currentState!.validate()) {
               final currentUser = context.read<UserAuthProvider>().currentUser!;
               FoodItem temp = FoodItem(
                 userId: currentUser.uid,
