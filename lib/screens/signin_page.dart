@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/auth_provider.dart';
@@ -21,41 +23,77 @@ class _SignInPageState extends State<SignInPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       body: SingleChildScrollView(
-        child: Container(
-          margin: const EdgeInsets.symmetric(vertical: 100, horizontal: 30),
-          child: Form(
-            key: _formKey,
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                heading,
-                emailField,
-                passwordField,
-                showSignInErrorMessage ? signInErrorMessage : Container(),
-                submitButton,
-                signUpButton,
-              ],
+        child: Column(
+          children: [
+            Container(
+              margin: const EdgeInsets.symmetric(vertical: 10, horizontal: 30),
+              child: Form(
+                key: _formKey,
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    logo,
+                    Align(alignment: Alignment.centerLeft, child: heading),
+                    Align(alignment: Alignment.centerLeft, child: emailText),
+                    emailField,
+                    Align(alignment: Alignment.centerLeft, child: passwordText),
+                    passwordField,
+                    showSignInErrorMessage ? signInErrorMessage : Container(),
+                    submitButton,
+                    divider,
+                    signupButton,
+                  ],
+                ),
+              ),
             ),
-          ),
+          ],
         ),
       ),
     );
   }
 
+  Widget get logo => Padding(
+    padding: EdgeInsets.only(bottom: 10),
+    child: Image.asset(
+      'lib/assets/elbigayan_logo.png',
+      fit: BoxFit.cover,
+      width: 270,
+      height: 270,
+      errorBuilder: (context, error, stackTrace) =>
+          const Icon(Icons.restaurant, color: Color(0xFF8B3A3A)),
+    ),
+  );
+
   Widget get heading => const Padding(
     padding: EdgeInsets.only(bottom: 30),
     child: Text(
       "Sign In",
-      style: TextStyle(fontSize: 30, fontWeight: FontWeight.bold),
+      style: TextStyle(
+        fontSize: 30,
+        fontWeight: FontWeight.bold,
+        fontFamily: "ArchivoBlack",
+      ),
+      textAlign: TextAlign.left,
     ),
+  );
+
+  Widget get emailText => const Padding(
+    padding: EdgeInsets.only(bottom: 1),
+    child: Text("Email", style: TextStyle(fontSize: 16)),
   );
 
   Widget get emailField => Padding(
     padding: const EdgeInsets.only(bottom: 30),
     child: TextFormField(
       decoration: const InputDecoration(
-        border: OutlineInputBorder(),
-        label: Text("Email"),
+        enabledBorder: OutlineInputBorder(
+          borderSide: BorderSide(color: Color(0xFF892E25)),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderSide: BorderSide(color: Color(0xFF892E25), width: 3),
+        ),
+        prefixIcon: Icon(Icons.email, color: Color(0xFFb8b8b8)),
+        label: Text("Enter your email"),
         hintText: "juandelacruz09@gmail.com",
       ),
       onSaved: (value) => setState(() => email = value),
@@ -68,12 +106,23 @@ class _SignInPageState extends State<SignInPage> {
     ),
   );
 
+  Widget get passwordText => const Padding(
+    padding: EdgeInsets.only(bottom: 1),
+    child: Text("Password", style: TextStyle(fontSize: 16)),
+  );
+
   Widget get passwordField => Padding(
     padding: const EdgeInsets.only(bottom: 30),
     child: TextFormField(
       decoration: const InputDecoration(
-        border: OutlineInputBorder(),
-        label: Text("Password"),
+        enabledBorder: OutlineInputBorder(
+          borderSide: BorderSide(color: Color(0xFF892E25)),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderSide: BorderSide(color: Color(0xFF892E25), width: 3),
+        ),
+        prefixIcon: Icon(Icons.lock, color: Color(0xFFb8b8b8)),
+        label: Text("Enter your password"),
         hintText: "******",
       ),
       obscureText: true,
@@ -96,6 +145,14 @@ class _SignInPageState extends State<SignInPage> {
   );
 
   Widget get submitButton => ElevatedButton(
+    style: ElevatedButton.styleFrom(
+      backgroundColor: const Color(0xFF892E25),
+      foregroundColor: Colors.white,
+      minimumSize: Size(double.infinity, 50),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadiusGeometry.circular(6),
+      ),
+    ),
     onPressed: _isLoading
         ? null
         : () async {
@@ -118,25 +175,54 @@ class _SignInPageState extends State<SignInPage> {
             width: 16,
             child: CircularProgressIndicator(strokeWidth: 2),
           )
-        : const Text("Sign In"),
+        : const Text(
+            "Login",
+            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 20),
+          ),
   );
 
-  Widget get signUpButton => Padding(
-    padding: const EdgeInsets.all(30),
+  Widget get divider => const Padding(
+    padding: EdgeInsets.only(bottom: 10, top: 10),
     child: Row(
-      mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        const Text("No account yet?"),
-        TextButton(
-          onPressed: () {
-            Navigator.push(
-              context,
-              MaterialPageRoute(builder: (context) => const SignUpPage()),
-            );
-          },
-          child: const Text("Sign Up"),
+        Expanded(child: Divider(thickness: 2, color: Colors.grey)),
+        Padding(
+          padding: EdgeInsets.symmetric(horizontal: 10),
+          child: Text("OR"),
         ),
+        Expanded(child: Divider(thickness: 2, color: Colors.grey)),
       ],
     ),
   );
+
+  Widget get signupButton => ElevatedButton(
+    style: ElevatedButton.styleFrom(
+      backgroundColor: Colors.white,
+      foregroundColor: const Color(0xFF892E25),
+      minimumSize: Size(double.infinity, 50),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadiusGeometry.circular(6),
+        side: BorderSide(color: Color(0xFF892E25), width: 2),
+      ),
+    ),
+    onPressed: () {
+      Navigator.push(
+        context,
+        MaterialPageRoute(builder: (context) => const SignUpPage()),
+      );
+    },
+    child: const Text(
+      "Create an Account",
+      style: TextStyle(fontWeight: FontWeight.bold, fontSize: 20),
+    ),
+  );
 }
+
+Widget get bottomShape => Align(
+  alignment: AlignmentGeometry.bottomCenter,
+  child: Container(
+    width: double.infinity,
+    height: 1000,
+    color: const Color(0xFF892E25),
+  ),
+);
