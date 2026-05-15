@@ -6,6 +6,7 @@ import '../models/food_item_model.dart';
 import '../providers/food_item_provider.dart';
 import 'modal_post.dart';
 import 'drawer.dart';
+import 'dart:convert';
 
 class FeedPage extends StatefulWidget {
   final User user;
@@ -88,9 +89,14 @@ class _FeedPageState extends State<FeedPage> {
                 width: 100,
                 height: 100,
                 decoration: BoxDecoration(borderRadius: BorderRadius.circular(10), color: Colors.grey[300]),
+                clipBehavior: Clip.hardEdge,
                 child: foodItem.imageUrl != null && foodItem.imageUrl!.isNotEmpty
-                    ? Image.network(foodItem.imageUrl!, fit: BoxFit.cover) 
-                    : const Icon(Icons.broken_image, color: Colors.grey),
+                    ? Image.memory(
+                        base64Decode(foodItem.imageUrl!), 
+                        fit: BoxFit.cover,
+                        errorBuilder: (context, error, stackTrace) => const Icon(Icons.broken_image, color: Colors.grey),
+                      )
+                    : const Icon(Icons.fastfood, color: Colors.grey),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -131,16 +137,20 @@ class _FeedPageState extends State<FeedPage> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        ElevatedButton(
-                          onPressed: () => _confirmInterest(foodItem, isInterested),
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: isInterested ? Colors.red : const Color(0xFF8B3A3A),
-                            foregroundColor: Colors.white,
-                            padding: const EdgeInsets.symmetric(horizontal: 16),
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                          ),
-                          child: Text(isInterested ? "UNINTERESTED" : "INTERESTED", style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
-                        ),
+                        if (foodItem.userId != widget.user.uid)
+                          ElevatedButton(
+                            onPressed: () => _confirmInterest(foodItem, isInterested),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: isInterested ? Colors.red : const Color(0xFF8B3A3A),
+                              foregroundColor: Colors.white,
+                              padding: const EdgeInsets.symmetric(horizontal: 16),
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                            ),
+                            child: Text(isInterested ? "UNINTERESTED" : "INTERESTED", style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
+                          )
+                        else
+                          const SizedBox.shrink(), 
+
                         if (isMyPostsTab) 
                           Row(
                             children: [
@@ -150,26 +160,7 @@ class _FeedPageState extends State<FeedPage> {
                               ),
                               IconButton(
                                 icon: const Icon(Icons.delete, size: 20, color: Colors.red),
-                                onPressed: () => showDialog(
-                                  context: context,
-                                  builder: (context) => AlertDialog(
-                                    title: const Text("Delete Post"),
-                                    content: Text("Are you sure you want to delete '${foodItem.title}'?"),
-                                    actions: [
-                                      TextButton(
-                                        onPressed: () => Navigator.pop(context),
-                                        child: const Text("Cancel"),
-                                      ),
-                                      TextButton(
-                                        onPressed: () {
-                                          context.read<FoodItemProvider>().deleteFoodItem(foodItem.id!);
-                                          Navigator.pop(context);
-                                        },
-                                        child: const Text("Delete"),
-                                      ),
-                                    ],
-                                  ),
-                                ),
+                                onPressed: () => context.read<FoodItemProvider>().deleteFoodItem(foodItem.id!),
                               ),
                             ],
                           ),
