@@ -8,12 +8,14 @@ class FirebaseFoodItemApi {
       return db
           .collection("food_items")
           .orderBy('createdAt', descending: true)
+          .limit(15)
           .snapshots();
     }
     return db
         .collection("food_items")
         .where("category", isEqualTo: category)
         .orderBy('createdAt', descending: true)
+        .limit(15)
         .snapshots();
   }
 
