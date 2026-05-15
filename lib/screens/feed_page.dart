@@ -6,6 +6,7 @@ import '../models/food_item_model.dart';
 import '../providers/food_item_provider.dart';
 import 'modal_post.dart';
 import 'drawer.dart';
+import 'dart:convert';
 
 class FeedPage extends StatefulWidget {
   final User user;
@@ -88,9 +89,14 @@ class _FeedPageState extends State<FeedPage> {
                 width: 100,
                 height: 100,
                 decoration: BoxDecoration(borderRadius: BorderRadius.circular(10), color: Colors.grey[300]),
+                clipBehavior: Clip.hardEdge,
                 child: foodItem.imageUrl != null && foodItem.imageUrl!.isNotEmpty
-                    ? Image.network(foodItem.imageUrl!, fit: BoxFit.cover) 
-                    : const Icon(Icons.broken_image, color: Colors.grey),
+                    ? Image.memory(
+                        base64Decode(foodItem.imageUrl!), 
+                        fit: BoxFit.cover,
+                        errorBuilder: (context, error, stackTrace) => const Icon(Icons.broken_image, color: Colors.grey),
+                      )
+                    : const Icon(Icons.fastfood, color: Colors.grey),
               ),
               const SizedBox(width: 12),
               Expanded(

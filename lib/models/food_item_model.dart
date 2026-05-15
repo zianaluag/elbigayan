@@ -8,7 +8,7 @@ class FoodItem {
   String title;
   String description;
   String category;
-  int quantity;
+  String quantity;
   DateTime expirationDate;
   DateTime? createdAt;
   String status;
@@ -38,7 +38,7 @@ class FoodItem {
       title: json['title'] ?? '',
       description: json['description'] ?? '',
       category: json['category'] ?? '',
-      quantity: json['quantity'] ?? 1,
+      quantity: json['quantity']?.toString() ?? '',
       expirationDate: json['expirationDate'] != null
         ? (json['expirationDate'] as Timestamp).toDate()
         : DateTime.now(),

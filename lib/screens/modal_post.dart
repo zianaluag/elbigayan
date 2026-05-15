@@ -1,5 +1,8 @@
+import 'dart:io';
+import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:image_picker/image_picker.dart';
 import '../models/food_item_model.dart';
 import '../providers/food_item_provider.dart';
 import '../providers/auth_provider.dart';
@@ -23,6 +26,7 @@ class _PostModalState extends State<PostModal> {
 
   String? _selectedCategory;
   DateTime? _selectedDate;
+  String? _base64Image;
 
   final List<String> _categories = [
     'Vegan',
@@ -42,6 +46,7 @@ class _PostModalState extends State<PostModal> {
       _quantityController.text = widget.item!.quantity.toString();
       _selectedCategory = widget.item!.category;
       _selectedDate = widget.item!.expirationDate;
+      _base64Image = widget.item!.imageUrl;
     }
   }
 
@@ -63,6 +68,52 @@ class _PostModalState extends State<PostModal> {
     if (picked != null) setState(() => _selectedDate = picked);
   }
 
+  Future<void> _showImageSourceSheet() async {
+    showModalBottomSheet(
+      context: context,
+      builder: (BuildContext context) {
+        return SafeArea(
+          child: Wrap(
+            children: <Widget>[
+              ListTile(
+                leading: const Icon(Icons.photo_library),
+                title: const Text('Photo Library'),
+                onTap: () {
+                  _pickImage(ImageSource.gallery);
+                  Navigator.of(context).pop();
+                },
+              ),
+              ListTile(
+                leading: const Icon(Icons.photo_camera),
+                title: const Text('Camera'),
+                onTap: () {
+                  _pickImage(ImageSource.camera);
+                  Navigator.of(context).pop();
+                },
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  Future<void> _pickImage(ImageSource source) async {
+    final ImagePicker picker = ImagePicker();
+    final XFile? image = await picker.pickImage(
+      source: source, 
+      imageQuality: 25, 
+      maxWidth: 400,    
+    );
+    
+    if (image != null) {
+      final bytes = await image.readAsBytes();
+      setState(() {
+        _base64Image = base64Encode(bytes); 
+      });
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
@@ -73,6 +124,25 @@ class _PostModalState extends State<PostModal> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
+              if (_base64Image != null)
+                Container(
+                  height: 150,
+                  width: double.infinity,
+                  margin: const EdgeInsets.only(bottom: 15),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(10),
+                    image: DecorationImage(
+                      image: MemoryImage(base64Decode(_base64Image!)),
+                      fit: BoxFit.cover,
+                    ),
+                  ),
+                ),
+              ElevatedButton.icon(
+                onPressed: _showImageSourceSheet,
+                icon: const Icon(Icons.camera_alt),
+                label: const Text('Add Photo'),
+                style: ElevatedButton.styleFrom(minimumSize: const Size.fromHeight(40)),
+              ),
               TextFormField(
                 controller: _titleController,
                 decoration: const InputDecoration(labelText: 'Item Name'),
@@ -88,22 +158,24 @@ class _PostModalState extends State<PostModal> {
                   Expanded(
                     child: TextFormField(
                       controller: _quantityController,
-                      keyboardType: TextInputType.number,
+                      keyboardType: TextInputType.text, 
                       decoration: const InputDecoration(labelText: 'Qty'),
-                      validator: (v) =>
-                          int.tryParse(v ?? '') == null ? 'Invalid' : null,
+                      validator: (v) => v == null || v.trim().isEmpty ? 'Required' : null,
                     ),
                   ),
                   const SizedBox(width: 10),
                   Expanded(
                     child: DropdownButtonFormField<String>(
+                      isExpanded: true, 
                       value: _selectedCategory,
                       hint: const Text('Category'),
-                      items: _categories
-                          .map(
-                            (c) => DropdownMenuItem(value: c, child: Text(c)),
-                          )
-                          .toList(),
+                      items: _categories.map((c) => DropdownMenuItem(
+                        value: c, 
+                        child: Text(
+                          c, 
+                          overflow: TextOverflow.ellipsis, 
+                        )
+                      )).toList(),
                       onChanged: (v) => setState(() => _selectedCategory = v),
                       validator: (v) => v == null ? 'Required' : null,
                     ),
@@ -151,11 +223,12 @@ class _PostModalState extends State<PostModal> {
                 title: _titleController.text.trim(),
                 description: _descController.text.trim(),
                 category: _selectedCategory!,
-                quantity: int.parse(_quantityController.text.trim()),
+                quantity: _quantityController.text.trim(),
                 expirationDate: _selectedDate!,
                 createdAt: widget.type == 'Add'
                     ? DateTime.now()
                     : widget.item!.createdAt,
+                imageUrl: _base64Image,
               );
 
               if (widget.type == 'Add') {
