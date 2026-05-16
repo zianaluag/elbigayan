@@ -69,4 +69,18 @@ class FirebaseFoodItemApi {
       return "Error: ${e.code}, ${e.message}";
     }
   }
+
+  Future<String> reserveFoodItem(String id, String receiverId, String receiverName) async {
+    try {
+      await db.collection("food_items").doc(id).update({
+        'status': 'Reserved',
+        'receiverId': receiverId,
+        'receiverName': receiverName,
+      });
+      return "Successfully reserved!";
+    } on FirebaseException catch (e) {
+      return "Error: ${e.message}";
+    }
+  }
+  
 }

@@ -38,4 +38,9 @@ class FoodItemProvider with ChangeNotifier {
     await firebaseService.toggleInterest(id, userId, isInterested);
     notifyListeners();
   }
+
+  Future<void> reserveFoodItem(String id, String receiverId, String receiverName) async {
+    await firebaseService.reserveFoodItem(id, receiverId, receiverName);
+    notifyListeners();
+  }
 }

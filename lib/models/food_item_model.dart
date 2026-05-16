@@ -14,6 +14,8 @@ class FoodItem {
   String status;
   String? imageUrl;
   List<String> interestedUsers;
+  String? receiverId;
+  String? receiverName;
 
   FoodItem({
     this.id,
@@ -28,6 +30,8 @@ class FoodItem {
     this.status = "Available",
     this.imageUrl,
     this.interestedUsers = const [],
+    this.receiverId,
+    this.receiverName,
   });
 
   factory FoodItem.fromJson(Map<String, dynamic> json) {
@@ -46,6 +50,8 @@ class FoodItem {
       status: json['status'] ?? 'Available',
       imageUrl: json['imageUrl'],
       interestedUsers: List<String>.from(json['interestedUsers'] ?? []),
+      receiverId: json['receiverId'],
+      receiverName: json['receiverName'],
     );
   }
   
@@ -67,6 +73,8 @@ class FoodItem {
       'status': status,
       'imageUrl': imageUrl,
       'interestedUsers': interestedUsers,
+      'receiverId': receiverId,
+      'receiverName': receiverName,
     };
   }
 }

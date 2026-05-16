@@ -113,100 +113,143 @@ class _FeedPageState extends State<FeedPage> {
               BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 5, offset: const Offset(0, 2)),
             ],
           ),
-          child: Row(
+          child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Container(
-                width: 100,
-                height: 100,
-                decoration: BoxDecoration(borderRadius: BorderRadius.circular(10), color: Colors.grey[300]),
-                clipBehavior: Clip.hardEdge,
-                child: foodItem.imageUrl != null && foodItem.imageUrl!.isNotEmpty
-                    ? Image.memory(
-                        base64Decode(foodItem.imageUrl!), 
-                        fit: BoxFit.cover,
-                        errorBuilder: (context, error, stackTrace) => const Icon(Icons.broken_image, color: Colors.grey),
-                      )
-                    : const Icon(Icons.fastfood, color: Colors.grey),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        const CircleAvatar(radius: 8, backgroundColor: Colors.black, child: Icon(Icons.person, size: 10, color: Colors.orange)),
-                        const SizedBox(width: 5),
-                        Text(
-                          "${foodItem.userName} | ${_getTimeAgo(foodItem.createdAt)} | ${foodItem.interestedUsers.length} INTERESTED",
-                          style: const TextStyle(fontSize: 9, fontWeight: FontWeight.bold, color: Colors.grey),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 4),
-                    Row(
-                      children: [
-                        Text(foodItem.title, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-                        const SizedBox(width: 5),
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
-                          decoration: BoxDecoration(color: Colors.blue[100], borderRadius: BorderRadius.circular(3)),
-                          child: Text(foodItem.quantity, style: const TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: Colors.blue)),
-                        ),
-                        const SizedBox(width: 5),
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
-                          decoration: BoxDecoration(color: Colors.yellow[700], borderRadius: BorderRadius.circular(3)),
-                          child: Text(foodItem.category.toLowerCase(), style: const TextStyle(fontSize: 8, fontWeight: FontWeight.bold, color: Colors.white)),
-                        ),
-                        if (isDietMatch) ...[
-                          const SizedBox(width: 5),
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
-                            decoration: BoxDecoration(color: Colors.red, borderRadius: BorderRadius.circular(3)),
-                            child: const Text("For You", style: TextStyle(fontSize: 8, fontWeight: FontWeight.bold, color: Colors.white)),
-                          ),
-                        ],
-                      ],
-                    ),
-                    const SizedBox(height: 2),
-                    Text(foodItem.description, style: const TextStyle(fontSize: 11, color: Colors.black87)),
-                    const SizedBox(height: 10),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        if (foodItem.userId != widget.user.uid)
-                          ElevatedButton(
-                            onPressed: () => _confirmInterest(foodItem, isInterested),
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: isInterested ? Colors.red : const Color(0xFF8B3A3A),
-                              foregroundColor: Colors.white,
-                              padding: const EdgeInsets.symmetric(horizontal: 16),
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                            ),
-                            child: Text(isInterested ? "UNINTERESTED" : "INTERESTED", style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    width: 100,
+                    height: 100,
+                    decoration: BoxDecoration(borderRadius: BorderRadius.circular(10), color: Colors.grey[300]),
+                    clipBehavior: Clip.hardEdge,
+                    child: foodItem.imageUrl != null && foodItem.imageUrl!.isNotEmpty
+                        ? Image.memory(
+                            base64Decode(foodItem.imageUrl!), 
+                            fit: BoxFit.cover,
+                            errorBuilder: (context, error, stackTrace) => const Icon(Icons.broken_image, color: Colors.grey),
                           )
-                        else
-                          const SizedBox.shrink(),
-                        if (isMyPostsTab) 
-                          Row(
-                            children: [
-                              IconButton(
-                                icon: const Icon(Icons.edit, size: 20),
-                                onPressed: () => showDialog(context: context, builder: (context) => PostModal(type: 'Edit', item: foodItem)),
-                              ),
-                              IconButton(
-                                icon: const Icon(Icons.delete, size: 20, color: Colors.red),
-                                onPressed: () => context.read<FoodItemProvider>().deleteFoodItem(foodItem.id!),
+                        : const Icon(Icons.fastfood, color: Colors.grey),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            const CircleAvatar(radius: 8, backgroundColor: Colors.black, child: Icon(Icons.person, size: 10, color: Colors.orange)),
+                            const SizedBox(width: 5),
+                            Text(
+                              "${foodItem.userName} | ${_getTimeAgo(foodItem.createdAt)} | ${foodItem.interestedUsers.length} INTERESTED",
+                              style: const TextStyle(fontSize: 9, fontWeight: FontWeight.bold, color: Colors.grey),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 4),
+                        Row(
+                          children: [
+                            Text(foodItem.title, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                            const SizedBox(width: 5),
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
+                              decoration: BoxDecoration(color: Colors.blue[100], borderRadius: BorderRadius.circular(3)),
+                              child: Text(foodItem.quantity, style: const TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: Colors.blue)),
+                            ),
+                            const SizedBox(width: 5),
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
+                              decoration: BoxDecoration(color: Colors.yellow[700], borderRadius: BorderRadius.circular(3)),
+                              child: Text(foodItem.category.toLowerCase(), style: const TextStyle(fontSize: 8, fontWeight: FontWeight.bold, color: Colors.white)),
+                            ),
+                            if (isDietMatch) ...[
+                              const SizedBox(width: 5),
+                              Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
+                                decoration: BoxDecoration(color: Colors.red, borderRadius: BorderRadius.circular(3)),
+                                child: const Text("For You", style: TextStyle(fontSize: 8, fontWeight: FontWeight.bold, color: Colors.white)),
                               ),
                             ],
-                          ),
+                          ],
+                        ),
+                        const SizedBox(height: 2),
+                        Text(foodItem.description, style: const TextStyle(fontSize: 11, color: Colors.black87)),
+                        const SizedBox(height: 10),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            if (foodItem.userId != widget.user.uid && foodItem.status == 'Available')
+                              ElevatedButton(
+                                onPressed: () => _confirmInterest(foodItem, isInterested),
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: isInterested ? Colors.red : const Color(0xFF8B3A3A),
+                                  foregroundColor: Colors.white,
+                                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                                ),
+                                child: Text(isInterested ? "UNINTERESTED" : "INTERESTED", style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
+                              )
+                            else if (foodItem.status == 'Reserved' && foodItem.userId != widget.user.uid)
+                              Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                                decoration: BoxDecoration(color: Colors.orange[100], borderRadius: BorderRadius.circular(5)),
+                                child: const Text("RESERVED", style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Colors.orange)),
+                              )
+                            else
+                              const SizedBox.shrink(),
+                            if (isMyPostsTab) 
+                              Row(
+                                children: [
+                                  IconButton(
+                                    icon: const Icon(Icons.edit, size: 20),
+                                    onPressed: () => showDialog(context: context, builder: (context) => PostModal(type: 'Edit', item: foodItem)),
+                                  ),
+                                  IconButton(
+                                    icon: const Icon(Icons.delete, size: 20, color: Colors.red),
+                                    onPressed: () => context.read<FoodItemProvider>().deleteFoodItem(foodItem.id!),
+                                  ),
+                                ],
+                              ),
+                          ],
+                        ),
                       ],
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
+              if (isMyPostsTab) ...[
+                const Divider(),
+                if (foodItem.status == 'Available') ...[
+                  const Text("Interested Users:", style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Colors.grey)),
+                  const SizedBox(height: 5),
+                  if (foodItem.interestedUsers.isEmpty)
+                    const Text("No responses yet", style: TextStyle(fontSize: 11, color: Colors.grey))
+                  else
+                    ...foodItem.interestedUsers.map((uid) => Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 4),
+                          child: InterestedUserTile(
+                            userId: uid,
+                            onAssign: (username) {
+                              context.read<FoodItemProvider>().reserveFoodItem(foodItem.id!, uid, username);
+                            },
+                          ),
+                        )),
+                ] else if (foodItem.status == 'Reserved') ...[
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(color: Colors.orange[50], borderRadius: BorderRadius.circular(5)),
+                    child: Row(
+                      children: [
+                        const Icon(Icons.lock, size: 14, color: Colors.orange),
+                        const SizedBox(width: 5),
+                        Text("Reserved for @${foodItem.receiverName}", style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Colors.orange[800])),
+                      ],
+                    ),
+                  ),
+                ],
+              ],
             ],
           ),
         );
@@ -319,6 +362,45 @@ class _FeedPageState extends State<FeedPage> {
           child: const Icon(Icons.add),
         ),
       ),
+    );
+  }
+}
+
+class InterestedUserTile extends StatelessWidget {
+  final String userId;
+  final Function(String) onAssign;
+
+  const InterestedUserTile({super.key, required this.userId, required this.onAssign});
+
+  @override
+  Widget build(BuildContext context) {
+    return FutureBuilder<DocumentSnapshot>(
+      future: FirebaseFirestore.instance.collection("users").doc(userId).get(),
+      builder: (context, snapshot) {
+        if (!snapshot.hasData) return const SizedBox.shrink();
+        var data = snapshot.data!.data() as Map<String, dynamic>?;
+        String username = data?['username'] ?? 'Anonymous';
+        return Padding(
+          padding: const EdgeInsets.symmetric(vertical: 2),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text("@$username", style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500)),
+              ElevatedButton(
+                onPressed: () => onAssign(username),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.green,
+                  foregroundColor: Colors.white,
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                  minimumSize: Size.zero,
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                ),
+                child: const Text("Assign", style: TextStyle(fontSize: 11)),
+              ),
+            ],
+          ),
+        );
+      },
     );
   }
 }
