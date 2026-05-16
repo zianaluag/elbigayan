@@ -3,7 +3,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/auth_provider.dart';
-import 'expense_page.dart';
+import 'feed_page.dart'; 
 import 'signin_page.dart';
 
 class UserDetailsPage extends StatefulWidget {
@@ -77,7 +77,7 @@ class UserDetailsPageState extends State<UserDetailsPage> {
             Navigator.pushReplacement(
               context,
               MaterialPageRoute(
-                builder: (_) => ExpensePage(user: widget.user!),
+                builder: (_) => FeedPage(user: widget.user!),
               ),
             );
           },
@@ -253,6 +253,9 @@ class UserDetailsPageState extends State<UserDetailsPage> {
                               "username": username,
                               "dietaryTags": selectedTags,
                             });
+
+                        if (!mounted) return;
+                        
                         setState(() {
                           isEditing = false;
                           hasChanges = false;

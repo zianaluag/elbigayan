@@ -48,4 +48,12 @@ class UserAuthProvider with ChangeNotifier {
     notifyListeners();
     return error;
   }
+
+  Future<void> updateUserProfile(Map<String, dynamic> updatedData) async {
+    if (currentUser != null) {
+      await _authService.updateUserProfile(currentUser!.uid, updatedData);
+      notifyListeners();
+    }
+  }
+  
 }

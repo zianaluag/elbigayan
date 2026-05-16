@@ -65,4 +65,12 @@ class FirebaseAuthApi {
       return "${e.code}: ${e.message}";
     }
   }
+
+  Future<void> updateUserProfile(String uid, Map<String, dynamic> updatedData) async {
+    try {
+      await db.collection("users").doc(uid).update(updatedData);
+    } on FirebaseException catch (e) {
+      print("Error updating profile: ${e.message}");
+    }
+  }
 }
