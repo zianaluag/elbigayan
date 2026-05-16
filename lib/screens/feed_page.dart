@@ -18,6 +18,7 @@ class FeedPage extends StatefulWidget {
 
 class _FeedPageState extends State<FeedPage> {
   String _selectedFilter = 'All';
+  List<String> _myDietaryTags = [];
   final List<String> _categories = ['All', 'Vegan', 'Home-Cooked', 'Raw Ingredients', 'Halal', 'Snack', 'Other'];
 
   @override
@@ -26,6 +27,23 @@ class _FeedPageState extends State<FeedPage> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       context.read<FoodItemProvider>().fetchFoodItems(_selectedFilter);
     });
+    _loadUserDietaryTags();
+  }
+
+  Future<void> _loadUserDietaryTags() async {
+    DocumentSnapshot doc = await FirebaseFirestore.instance
+        .collection("users")
+        .doc(widget.user.uid)
+        .get();
+
+    if (doc.exists && doc.data() != null) {
+      final data = doc.data() as Map<String, dynamic>;
+      if (data.containsKey('dietaryTags')) {
+        setState(() {
+          _myDietaryTags = List<String>.from(data['dietaryTags']);
+        });
+      }
+    }
   }
 
   String _getTimeAgo(DateTime? date) {
@@ -64,13 +82,25 @@ class _FeedPageState extends State<FeedPage> {
   }
 
   Widget _buildFeed(List<QueryDocumentSnapshot> docs, bool isMyPostsTab) {
+    List<QueryDocumentSnapshot> sortedDocs = List.from(docs);
+    sortedDocs.sort((a, b) {
+      Map<String, dynamic> dataA = a.data() as Map<String, dynamic>;
+      Map<String, dynamic> dataB = b.data() as Map<String, dynamic>;
+      bool matchesA = _myDietaryTags.contains(dataA['category'] ?? '');
+      bool matchesB = _myDietaryTags.contains(dataB['category'] ?? '');
+      if (matchesA && !matchesB) return -1;
+      if (!matchesA && matchesB) return 1;
+      return 0;
+    });
+
     return ListView.builder(
       padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 10),
-      itemCount: docs.length,
+      itemCount: sortedDocs.length,
       itemBuilder: ((context, index) {
-        FoodItem foodItem = FoodItem.fromJson(docs[index].data() as Map<String, dynamic>);
-        foodItem.id = docs[index].id;
+        FoodItem foodItem = FoodItem.fromJson(sortedDocs[index].data() as Map<String, dynamic>);
+        foodItem.id = sortedDocs[index].id;
         bool isInterested = foodItem.interestedUsers.contains(widget.user.uid);
+        bool isDietMatch = _myDietaryTags.contains(foodItem.category);
 
         return Container(
           margin: const EdgeInsets.only(bottom: 15),
@@ -78,8 +108,9 @@ class _FeedPageState extends State<FeedPage> {
           decoration: BoxDecoration(
             color: const Color(0xFFF2F2F2),
             borderRadius: BorderRadius.circular(15),
+            border: isDietMatch ? Border.all(color: Colors.red, width: 2) : null,
             boxShadow: [
-              BoxShadow(color: Colors.black.withValues(alpha: 0.05), blurRadius: 5, offset: const Offset(0, 2)),
+              BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 5, offset: const Offset(0, 2)),
             ],
           ),
           child: Row(
@@ -121,7 +152,7 @@ class _FeedPageState extends State<FeedPage> {
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
                           decoration: BoxDecoration(color: Colors.blue[100], borderRadius: BorderRadius.circular(3)),
-                          child: Text("${foodItem.quantity}x", style: const TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: Colors.blue)),
+                          child: Text(foodItem.quantity, style: const TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: Colors.blue)),
                         ),
                         const SizedBox(width: 5),
                         Container(
@@ -129,6 +160,14 @@ class _FeedPageState extends State<FeedPage> {
                           decoration: BoxDecoration(color: Colors.yellow[700], borderRadius: BorderRadius.circular(3)),
                           child: Text(foodItem.category.toLowerCase(), style: const TextStyle(fontSize: 8, fontWeight: FontWeight.bold, color: Colors.white)),
                         ),
+                        if (isDietMatch) ...[
+                          const SizedBox(width: 5),
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
+                            decoration: BoxDecoration(color: Colors.red, borderRadius: BorderRadius.circular(3)),
+                            child: const Text("For You", style: TextStyle(fontSize: 8, fontWeight: FontWeight.bold, color: Colors.white)),
+                          ),
+                        ],
                       ],
                     ),
                     const SizedBox(height: 2),
@@ -149,8 +188,7 @@ class _FeedPageState extends State<FeedPage> {
                             child: Text(isInterested ? "UNINTERESTED" : "INTERESTED", style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
                           )
                         else
-                          const SizedBox.shrink(), 
-
+                          const SizedBox.shrink(),
                         if (isMyPostsTab) 
                           Row(
                             children: [
