@@ -2,7 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import '../provider/auth_provider.dart';
+import '../providers/auth_provider.dart';
 import 'expense_page.dart';
 import 'signin_page.dart';
 
@@ -19,14 +19,19 @@ class UserDetailsPageState extends State<UserDetailsPage> {
   String? firstName;
   String? lastName;
   String? nickname;
-  String? username; 
+  String? username;
   List<String> selectedTags = [];
 
   bool isEditing = false;
   bool hasChanges = false;
 
   final List<String> _availableTags = [
-    'Vegan', 'Home-Cooked', 'Raw Ingredients', 'Halal', 'Snack', 'Other'
+    'Vegan',
+    'Home-Cooked',
+    'Raw Ingredients',
+    'Halal',
+    'Snack',
+    'Other',
   ];
 
   @override
@@ -47,7 +52,7 @@ class UserDetailsPageState extends State<UserDetailsPage> {
         firstName = data['firstName'];
         lastName = data['lastName'];
         nickname = data['nickname'] ?? "";
-        username = data['username'] ?? ""; 
+        username = data['username'] ?? "";
         selectedTags = data.containsKey('dietaryTags')
             ? List<String>.from(data['dietaryTags'])
             : [];
@@ -58,9 +63,7 @@ class UserDetailsPageState extends State<UserDetailsPage> {
   @override
   Widget build(BuildContext context) {
     if (firstName == null || lastName == null) {
-      return const Scaffold(
-        body: Center(child: CircularProgressIndicator()),
-      );
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
 
     return Scaffold(
@@ -73,7 +76,9 @@ class UserDetailsPageState extends State<UserDetailsPage> {
           onPressed: () {
             Navigator.pushReplacement(
               context,
-              MaterialPageRoute(builder: (_) => ExpensePage(user: widget.user!)),
+              MaterialPageRoute(
+                builder: (_) => ExpensePage(user: widget.user!),
+              ),
             );
           },
         ),
@@ -123,7 +128,8 @@ class UserDetailsPageState extends State<UserDetailsPage> {
                                 hintText: "Enter first name",
                                 border: OutlineInputBorder(),
                               ),
-                              onChanged: (_) => setState(() => hasChanges = true),
+                              onChanged: (_) =>
+                                  setState(() => hasChanges = true),
                               onSaved: (val) => firstName = val,
                             ),
                             const SizedBox(height: 10),
@@ -133,7 +139,8 @@ class UserDetailsPageState extends State<UserDetailsPage> {
                                 hintText: "Enter last name",
                                 border: OutlineInputBorder(),
                               ),
-                              onChanged: (_) => setState(() => hasChanges = true),
+                              onChanged: (_) =>
+                                  setState(() => hasChanges = true),
                               onSaved: (val) => lastName = val,
                             ),
                             const SizedBox(height: 10),
@@ -143,7 +150,8 @@ class UserDetailsPageState extends State<UserDetailsPage> {
                                 hintText: "Enter nickname",
                                 border: OutlineInputBorder(),
                               ),
-                              onChanged: (_) => setState(() => hasChanges = true),
+                              onChanged: (_) =>
+                                  setState(() => hasChanges = true),
                               onSaved: (val) => nickname = val,
                             ),
                             const SizedBox(height: 10),
@@ -153,7 +161,8 @@ class UserDetailsPageState extends State<UserDetailsPage> {
                                 hintText: "Enter username",
                                 border: OutlineInputBorder(),
                               ),
-                              onChanged: (_) => setState(() => hasChanges = true),
+                              onChanged: (_) =>
+                                  setState(() => hasChanges = true),
                               onSaved: (val) => username = val,
                             ),
                           ],
@@ -175,7 +184,7 @@ class UserDetailsPageState extends State<UserDetailsPage> {
                                   onPressed: () {
                                     setState(() {
                                       isEditing = true;
-                                      hasChanges = true; 
+                                      hasChanges = true;
                                     });
                                   },
                                 ),
@@ -235,13 +244,15 @@ class UserDetailsPageState extends State<UserDetailsPage> {
                       ),
                       onPressed: () async {
                         _formKey.currentState!.save();
-                        await context.read<UserAuthProvider>().updateUserProfile({
-                          "firstName": firstName,
-                          "lastName": lastName,
-                          "nickname": nickname,
-                          "username": username, 
-                          "dietaryTags": selectedTags,
-                        });
+                        await context
+                            .read<UserAuthProvider>()
+                            .updateUserProfile({
+                              "firstName": firstName,
+                              "lastName": lastName,
+                              "nickname": nickname,
+                              "username": username,
+                              "dietaryTags": selectedTags,
+                            });
                         setState(() {
                           isEditing = false;
                           hasChanges = false;

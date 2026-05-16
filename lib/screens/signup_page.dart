@@ -83,6 +83,12 @@ class _SignUpState extends State<SignUpPage> {
         focusedBorder: OutlineInputBorder(
           borderSide: BorderSide(color: Color(0xFF892E25), width: 3),
         ),
+        errorBorder: OutlineInputBorder(
+          borderSide: BorderSide(color: Colors.red),
+        ),
+        focusedErrorBorder: OutlineInputBorder(
+          borderSide: BorderSide(color: Colors.red),
+        ),
         label: Text("First Name"),
       ),
       onSaved: (value) => setState(() => firstName = value),
@@ -104,6 +110,12 @@ class _SignUpState extends State<SignUpPage> {
         ),
         focusedBorder: OutlineInputBorder(
           borderSide: BorderSide(color: Color(0xFF892E25), width: 3),
+        ),
+        errorBorder: OutlineInputBorder(
+          borderSide: BorderSide(color: Colors.red),
+        ),
+        focusedErrorBorder: OutlineInputBorder(
+          borderSide: BorderSide(color: Colors.red),
         ),
         label: Text("Last Name"),
       ),
@@ -127,6 +139,12 @@ class _SignUpState extends State<SignUpPage> {
         focusedBorder: OutlineInputBorder(
           borderSide: BorderSide(color: Color(0xFF892E25), width: 3),
         ),
+        errorBorder: OutlineInputBorder(
+          borderSide: BorderSide(color: Colors.red),
+        ),
+        focusedErrorBorder: OutlineInputBorder(
+          borderSide: BorderSide(color: Colors.red),
+        ),
         label: Text("Username"),
       ),
       onSaved: (value) => setState(() => username = value),
@@ -148,6 +166,12 @@ class _SignUpState extends State<SignUpPage> {
         ),
         focusedBorder: OutlineInputBorder(
           borderSide: BorderSide(color: Color(0xFF892E25), width: 3),
+        ),
+        errorBorder: OutlineInputBorder(
+          borderSide: BorderSide(color: Colors.red),
+        ),
+        focusedErrorBorder: OutlineInputBorder(
+          borderSide: BorderSide(color: Colors.red),
         ),
         label: Text("Email"),
         hintText: "Enter a valid email",
@@ -171,6 +195,12 @@ class _SignUpState extends State<SignUpPage> {
         ),
         focusedBorder: OutlineInputBorder(
           borderSide: BorderSide(color: Color(0xFF892E25), width: 3),
+        ),
+        errorBorder: OutlineInputBorder(
+          borderSide: BorderSide(color: Colors.red),
+        ),
+        focusedErrorBorder: OutlineInputBorder(
+          borderSide: BorderSide(color: Colors.red),
         ),
         label: Text("Password"),
         hintText: "At least 8 characters",

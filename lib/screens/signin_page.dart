@@ -93,6 +93,12 @@ class _SignInPageState extends State<SignInPage> {
         focusedBorder: OutlineInputBorder(
           borderSide: BorderSide(color: Color(0xFF892E25), width: 3),
         ),
+        errorBorder: OutlineInputBorder(
+          borderSide: BorderSide(color: Colors.red),
+        ),
+        focusedErrorBorder: OutlineInputBorder(
+          borderSide: BorderSide(color: Colors.red),
+        ),
         prefixIcon: Icon(Icons.email, color: Color(0xFFb8b8b8)),
         label: Text("Enter your email"),
         hintText: "juandelacruz09@gmail.com",
@@ -121,6 +127,12 @@ class _SignInPageState extends State<SignInPage> {
         ),
         focusedBorder: OutlineInputBorder(
           borderSide: BorderSide(color: Color(0xFF892E25), width: 3),
+        ),
+        errorBorder: OutlineInputBorder(
+          borderSide: BorderSide(color: Colors.red),
+        ),
+        focusedErrorBorder: OutlineInputBorder(
+          borderSide: BorderSide(color: Colors.red),
         ),
         prefixIcon: Icon(Icons.lock, color: Color(0xFFb8b8b8)),
         label: Text("Enter your password"),
