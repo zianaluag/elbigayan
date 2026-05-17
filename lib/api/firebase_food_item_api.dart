@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:geoflutterfire_plus/geoflutterfire_plus.dart';
 
 class FirebaseFoodItemApi {
   FirebaseFirestore db = FirebaseFirestore.instance;
@@ -17,6 +18,19 @@ class FirebaseFoodItemApi {
         .orderBy('createdAt', descending: true)
         .limit(15)
         .snapshots();
+  }
+
+  Stream<List<DocumentSnapshot<Map<String, dynamic>>>> getLocalFoodItems(double lat, double lng, double radiusInKm, String category) {
+    final center = GeoFirePoint(GeoPoint(lat, lng));
+    
+    return GeoCollectionReference(db.collection('food_items')).subscribeWithin(
+      center: center,
+      radiusInKm: radiusInKm,
+      field: 'geo',
+      geopointFrom: (data) => (data['geo'] as Map<String, dynamic>)['geopoint'] as GeoPoint,
+      queryBuilder: category == 'All' ? null : (query) => query.where('category', isEqualTo: category),
+      strictMode: true,
+    );
   }
 
   Future<String> addFoodItem(Map<String, dynamic> foodItem) async {
@@ -82,5 +96,4 @@ class FirebaseFoodItemApi {
       return "Error: ${e.message}";
     }
   }
-  
 }

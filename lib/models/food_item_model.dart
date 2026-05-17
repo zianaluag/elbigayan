@@ -16,6 +16,9 @@ class FoodItem {
   List<String> interestedUsers;
   String? receiverId;
   String? receiverName;
+  double? latitude;
+  double? longitude;
+  Map<String, dynamic>? geo;
 
   FoodItem({
     this.id,
@@ -32,6 +35,9 @@ class FoodItem {
     this.interestedUsers = const [],
     this.receiverId,
     this.receiverName,
+    this.latitude,
+    this.longitude,
+    this.geo,
   });
 
   factory FoodItem.fromJson(Map<String, dynamic> json) {
@@ -52,6 +58,9 @@ class FoodItem {
       interestedUsers: List<String>.from(json['interestedUsers'] ?? []),
       receiverId: json['receiverId'],
       receiverName: json['receiverName'],
+      latitude: json['latitude']?.toDouble(),
+      longitude: json['longitude']?.toDouble(),
+      geo: json['geo'] as Map<String, dynamic>?,
     );
   }
   
@@ -75,6 +84,9 @@ class FoodItem {
       'interestedUsers': interestedUsers,
       'receiverId': receiverId,
       'receiverName': receiverName,
+      'latitude': latitude,
+      'longitude': longitude,
+      'geo': geo,
     };
   }
 }

@@ -4,13 +4,19 @@ import '../api/firebase_food_item_api.dart';
 import '../models/food_item_model.dart';
 
 class FoodItemProvider with ChangeNotifier {
-  Stream<QuerySnapshot>? _foodItemsStream;
+  Stream<List<DocumentSnapshot>>? _foodItemsStream;
   FirebaseFoodItemApi firebaseService = FirebaseFoodItemApi();
 
-  Stream<QuerySnapshot>? get foodItemStream => _foodItemsStream;
+  Stream<List<DocumentSnapshot>>? get foodItemStream => _foodItemsStream;
 
-  void fetchFoodItems(String category) {
-    _foodItemsStream = firebaseService.getFilteredFoodItems(category);
+  void fetchLocalFoodItems(double? lat, double? lng, double radius, String category) {
+    if (lat != null && lng != null) {
+      _foodItemsStream = firebaseService.getLocalFoodItems(lat, lng, radius, category)
+          .map((docs) => docs.cast<DocumentSnapshot>());
+    } else {
+      _foodItemsStream = firebaseService.getFilteredFoodItems(category)
+          .map((snapshot) => snapshot.docs);
+    }
     notifyListeners();
   }
 
@@ -43,4 +49,5 @@ class FoodItemProvider with ChangeNotifier {
     await firebaseService.reserveFoodItem(id, receiverId, receiverName);
     notifyListeners();
   }
+
 }

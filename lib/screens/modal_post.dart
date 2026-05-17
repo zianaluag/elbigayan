@@ -1,4 +1,3 @@
-import 'dart:io';
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -7,6 +6,9 @@ import '../models/food_item_model.dart';
 import '../providers/food_item_provider.dart';
 import '../providers/auth_provider.dart';
 import 'package:intl/intl.dart';
+import 'package:geolocator/geolocator.dart';
+import 'package:geoflutterfire_plus/geoflutterfire_plus.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 
 class PostModal extends StatefulWidget {
   final String type;
@@ -101,15 +103,15 @@ class _PostModalState extends State<PostModal> {
   Future<void> _pickImage(ImageSource source) async {
     final ImagePicker picker = ImagePicker();
     final XFile? image = await picker.pickImage(
-      source: source, 
-      imageQuality: 25, 
-      maxWidth: 400,    
+      source: source,
+      imageQuality: 25,
+      maxWidth: 400,
     );
-    
+
     if (image != null) {
       final bytes = await image.readAsBytes();
       setState(() {
-        _base64Image = base64Encode(bytes); 
+        _base64Image = base64Encode(bytes);
       });
     }
   }
@@ -141,7 +143,9 @@ class _PostModalState extends State<PostModal> {
                 onPressed: _showImageSourceSheet,
                 icon: const Icon(Icons.camera_alt),
                 label: const Text('Add Photo'),
-                style: ElevatedButton.styleFrom(minimumSize: const Size.fromHeight(40)),
+                style: ElevatedButton.styleFrom(
+                  minimumSize: const Size.fromHeight(40),
+                ),
               ),
               TextFormField(
                 controller: _titleController,
@@ -158,24 +162,26 @@ class _PostModalState extends State<PostModal> {
                   Expanded(
                     child: TextFormField(
                       controller: _quantityController,
-                      keyboardType: TextInputType.text, 
+                      keyboardType: TextInputType.text,
                       decoration: const InputDecoration(labelText: 'Qty'),
-                      validator: (v) => v == null || v.trim().isEmpty ? 'Required' : null,
+                      validator: (v) =>
+                          v == null || v.trim().isEmpty ? 'Required' : null,
                     ),
                   ),
                   const SizedBox(width: 10),
                   Expanded(
                     child: DropdownButtonFormField<String>(
-                      isExpanded: true, 
-                      value: _selectedCategory,
+                      isExpanded: true,
+                      initialValue: _selectedCategory,
                       hint: const Text('Category'),
-                      items: _categories.map((c) => DropdownMenuItem(
-                        value: c, 
-                        child: Text(
-                          c, 
-                          overflow: TextOverflow.ellipsis, 
-                        )
-                      )).toList(),
+                      items: _categories
+                          .map(
+                            (c) => DropdownMenuItem(
+                              value: c,
+                              child: Text(c, overflow: TextOverflow.ellipsis),
+                            ),
+                          )
+                          .toList(),
                       onChanged: (v) => setState(() => _selectedCategory = v),
                       validator: (v) => v == null ? 'Required' : null,
                     ),
@@ -207,15 +213,51 @@ class _PostModalState extends State<PostModal> {
           child: const Text("Cancel"),
         ),
         TextButton(
-          onPressed: () {
+          onPressed: () async {
             if (_selectedDate == null) {
               ScaffoldMessenger.of(context).showSnackBar(
                 const SnackBar(content: Text("Please pick an expiry date")),
               );
               return;
             }
+
             if (_formKey.currentState!.validate()) {
+              _formKey.currentState!.save();
+
               final currentUser = context.read<UserAuthProvider>().currentUser!;
+
+              double? currentLat;
+              double? currentLng;
+              Map<String, dynamic>? currentGeo;
+
+              try {
+                bool serviceEnabled =
+                    await Geolocator.isLocationServiceEnabled();
+                if (serviceEnabled) {
+                  LocationPermission permission =
+                      await Geolocator.checkPermission();
+                  if (permission == LocationPermission.denied) {
+                    permission = await Geolocator.requestPermission();
+                  }
+                  if (permission == LocationPermission.whileInUse ||
+                      permission == LocationPermission.always) {
+                    Position pos = await Geolocator.getCurrentPosition(
+                      desiredAccuracy: LocationAccuracy.low,
+                    );
+                    currentLat = pos.latitude;
+                    currentLng = pos.longitude;
+                    GeoFirePoint firePoint = GeoFirePoint(
+                      GeoPoint(currentLat, currentLng),
+                    );
+                    currentGeo = firePoint.data;
+                  }
+                }
+              } catch (e) {
+                debugPrint("Location fetch failed: $e");
+              }
+
+              if (!context.mounted) return;
+
               FoodItem temp = FoodItem(
                 userId: currentUser.uid,
                 userName:
@@ -229,6 +271,9 @@ class _PostModalState extends State<PostModal> {
                     ? DateTime.now()
                     : widget.item!.createdAt,
                 imageUrl: _base64Image,
+                latitude: currentLat,
+                longitude: currentLng,
+                geo: currentGeo,
               );
 
               if (widget.type == 'Add') {

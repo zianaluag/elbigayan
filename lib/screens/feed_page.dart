@@ -7,6 +7,7 @@ import '../providers/food_item_provider.dart';
 import 'modal_post.dart';
 import 'drawer.dart';
 import 'dart:convert';
+import 'package:geolocator/geolocator.dart';
 
 class FeedPage extends StatefulWidget {
   final User user;
@@ -19,29 +20,30 @@ class FeedPage extends StatefulWidget {
 class _FeedPageState extends State<FeedPage> {
   String _selectedFilter = 'All';
   List<String> _myDietaryTags = [];
+  double _discoveryRadius = 10.0; 
+  double? _myLat; 
+  double? _myLng; 
   final List<String> _categories = ['All', 'Vegan', 'Home-Cooked', 'Raw Ingredients', 'Halal', 'Snack', 'Other'];
 
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      context.read<FoodItemProvider>().fetchFoodItems(_selectedFilter);
-    });
-    _loadUserDietaryTags();
+    _loadUserProfileData();
   }
 
-  Future<void> _loadUserDietaryTags() async {
-    DocumentSnapshot doc = await FirebaseFirestore.instance
-        .collection("users")
-        .doc(widget.user.uid)
-        .get();
-
+  Future<void> _loadUserProfileData() async {
+    DocumentSnapshot doc = await FirebaseFirestore.instance.collection("users").doc(widget.user.uid).get();
     if (doc.exists && doc.data() != null) {
       final data = doc.data() as Map<String, dynamic>;
-      if (data.containsKey('dietaryTags')) {
-        setState(() {
-          _myDietaryTags = List<String>.from(data['dietaryTags']);
-        });
+      setState(() {
+        if (data.containsKey('dietaryTags')) _myDietaryTags = List<String>.from(data['dietaryTags']);
+        if (data.containsKey('discoveryRadius')) _discoveryRadius = (data['discoveryRadius']).toDouble();
+        if (data.containsKey('latitude')) _myLat = data['latitude'];
+        if (data.containsKey('longitude')) _myLng = data['longitude'];
+      });
+      
+      if (mounted) {
+        context.read<FoodItemProvider>().fetchLocalFoodItems(_myLat, _myLng, _discoveryRadius, _selectedFilter);
       }
     }
   }
@@ -81,8 +83,10 @@ class _FeedPageState extends State<FeedPage> {
     );
   }
 
-  Widget _buildFeed(List<QueryDocumentSnapshot> docs, bool isMyPostsTab) {
-    List<QueryDocumentSnapshot> sortedDocs = List.from(docs);
+  Widget _buildFeed(List<DocumentSnapshot> docs, bool isMyPostsTab) {
+    List<DocumentSnapshot> sortedDocs = List.from(docs);
+    
+    // Sort by Dietary Match
     sortedDocs.sort((a, b) {
       Map<String, dynamic> dataA = a.data() as Map<String, dynamic>;
       Map<String, dynamic> dataB = b.data() as Map<String, dynamic>;
@@ -101,6 +105,12 @@ class _FeedPageState extends State<FeedPage> {
         foodItem.id = sortedDocs[index].id;
         bool isInterested = foodItem.interestedUsers.contains(widget.user.uid);
         bool isDietMatch = _myDietaryTags.contains(foodItem.category);
+        
+        String distanceString = "";
+        if (_myLat != null && _myLng != null && foodItem.latitude != null && foodItem.longitude != null) {
+          double dist = Geolocator.distanceBetween(_myLat!, _myLng!, foodItem.latitude!, foodItem.longitude!) / 1000;
+          distanceString = "${dist.toStringAsFixed(1)} km away";
+        }
 
         return Container(
           margin: const EdgeInsets.only(bottom: 15),
@@ -109,9 +119,7 @@ class _FeedPageState extends State<FeedPage> {
             color: const Color(0xFFF2F2F2),
             borderRadius: BorderRadius.circular(15),
             border: isDietMatch ? Border.all(color: Colors.red, width: 2) : null,
-            boxShadow: [
-              BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 5, offset: const Offset(0, 2)),
-            ],
+            boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.2), blurRadius: 5, offset: const Offset(0, 2))],
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -125,11 +133,7 @@ class _FeedPageState extends State<FeedPage> {
                     decoration: BoxDecoration(borderRadius: BorderRadius.circular(10), color: Colors.grey[300]),
                     clipBehavior: Clip.hardEdge,
                     child: foodItem.imageUrl != null && foodItem.imageUrl!.isNotEmpty
-                        ? Image.memory(
-                            base64Decode(foodItem.imageUrl!), 
-                            fit: BoxFit.cover,
-                            errorBuilder: (context, error, stackTrace) => const Icon(Icons.broken_image, color: Colors.grey),
-                          )
+                        ? Image.memory(base64Decode(foodItem.imageUrl!), fit: BoxFit.cover, errorBuilder: (c, e, s) => const Icon(Icons.broken_image))
                         : const Icon(Icons.fastfood, color: Colors.grey),
                   ),
                   const SizedBox(width: 12),
@@ -138,13 +142,14 @@ class _FeedPageState extends State<FeedPage> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            const CircleAvatar(radius: 8, backgroundColor: Colors.black, child: Icon(Icons.person, size: 10, color: Colors.orange)),
-                            const SizedBox(width: 5),
                             Text(
-                              "${foodItem.userName} | ${_getTimeAgo(foodItem.createdAt)} | ${foodItem.interestedUsers.length} INTERESTED",
+                              "${foodItem.userName} | ${_getTimeAgo(foodItem.createdAt)} | ${foodItem.interestedUsers.length} INT",
                               style: const TextStyle(fontSize: 9, fontWeight: FontWeight.bold, color: Colors.grey),
                             ),
+                            if (distanceString.isNotEmpty)
+                              Text(distanceString, style: const TextStyle(fontSize: 9, fontWeight: FontWeight.bold, color: Colors.blue)),
                           ],
                         ),
                         const SizedBox(height: 4),
@@ -259,7 +264,7 @@ class _FeedPageState extends State<FeedPage> {
 
   @override
   Widget build(BuildContext context) {
-    Stream<QuerySnapshot>? foodItemsStream = context.watch<FoodItemProvider>().foodItemStream;
+    Stream<List<DocumentSnapshot>>? foodItemsStream = context.watch<FoodItemProvider>().foodItemStream;
 
     return DefaultTabController(
       length: 3,
@@ -320,7 +325,7 @@ class _FeedPageState extends State<FeedPage> {
                       items: _categories.map((c) => DropdownMenuItem(value: c, child: Text(c))).toList(),
                       onChanged: (val) {
                         setState(() => _selectedFilter = val!);
-                        context.read<FoodItemProvider>().fetchFoodItems(_selectedFilter);
+                        context.read<FoodItemProvider>().fetchLocalFoodItems(_myLat, _myLng, _discoveryRadius, _selectedFilter);
                       },
                     ),
                   ),
@@ -328,14 +333,14 @@ class _FeedPageState extends State<FeedPage> {
               ),
             ),
             Expanded(
-              child: StreamBuilder(
+              child: StreamBuilder<List<DocumentSnapshot>>(
                 stream: foodItemsStream,
                 builder: (context, snapshot) {
                   if (snapshot.hasError) return Center(child: Text("Error: ${snapshot.error}"));
                   if (snapshot.connectionState == ConnectionState.waiting) return const Center(child: CircularProgressIndicator());
-                  if (!snapshot.hasData || snapshot.data?.docs.isEmpty == true) return const Center(child: Text("No Items Found"));
+                  if (!snapshot.hasData || snapshot.data!.isEmpty) return const Center(child: Text("No Items Found in Your Area"));
 
-                  var allDocs = snapshot.data!.docs;
+                  var allDocs = snapshot.data!;
                   var community = allDocs.where((d) => (d.data() as Map<String, dynamic>)['userId'] != widget.user.uid).toList();
                   var mine = allDocs.where((d) => (d.data() as Map<String, dynamic>)['userId'] == widget.user.uid).toList();
                   var interested = allDocs.where((d) {
