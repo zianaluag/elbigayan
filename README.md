@@ -3,7 +3,7 @@
 > An Elbi-grown food sharing app — turning surplus into solidarity.
 
 <p align="center">
-  <img src="lib/assets/elbigayan_logo.png" alt="Elbigayan logo" width="160 " style="border-radius: 20%"/>
+  <img src="lib/assets/circular_elbigayan_logo.svg" alt="Elbigayan logo" width="160 " style="border-radius: 20%"/>
 </p>
 
 <p align="center">
