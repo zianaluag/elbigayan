@@ -24,6 +24,7 @@ class _FeedPageState extends State<FeedPage> {
   double? _myLat; 
   double? _myLng; 
   final List<String> _categories = ['All', 'Vegan', 'Home-Cooked', 'Raw Ingredients', 'Halal', 'Snack', 'Other'];
+  bool _isUserVerified = false;
 
   @override
   void initState() {
@@ -40,6 +41,7 @@ class _FeedPageState extends State<FeedPage> {
         if (data.containsKey('discoveryRadius')) _discoveryRadius = (data['discoveryRadius']).toDouble();
         if (data.containsKey('latitude')) _myLat = data['latitude'];
         if (data.containsKey('longitude')) _myLng = data['longitude'];
+        _isUserVerified = data['isVerified'] ?? false;
       });
       
       if (mounted) {
