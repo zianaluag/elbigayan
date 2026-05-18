@@ -30,6 +30,8 @@ class UserDetailsPageState extends State<UserDetailsPage> {
   bool isEditing = false;
   bool hasChanges = false;
 
+  bool isVerified = false;
+
   final List<String> _availableTags = ['Vegan', 'Home-Cooked', 'Raw Ingredients', 'Halal', 'Snack', 'Other'];
 
   @override
@@ -50,6 +52,7 @@ class UserDetailsPageState extends State<UserDetailsPage> {
         discoveryRadius = (data['discoveryRadius'] ?? 10.0).toDouble();
         latitude = data['latitude'];
         longitude = data['longitude'];
+        isVerified = data['isVerified'] ?? false;
       });
     }
   }
@@ -156,6 +159,10 @@ class UserDetailsPageState extends State<UserDetailsPage> {
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
                                 Text("$firstName $lastName", style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
+                                if (isVerified) ...[
+                                  const SizedBox(width: 5),
+                                  const Icon(Icons.verified, color: Colors.green, size: 22),
+                                ],
                                 IconButton(icon: const Icon(Icons.edit), onPressed: () => setState(() { isEditing = true; hasChanges = true; })),
                               ],
                             ),
