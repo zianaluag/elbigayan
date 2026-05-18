@@ -19,7 +19,6 @@ class UserDetailsPageState extends State<UserDetailsPage> {
   final _formKey = GlobalKey<FormState>();
   String? firstName;
   String? lastName;
-  String? nickname;
   String? username;
   List<String> selectedTags = [];
   
@@ -46,7 +45,6 @@ class UserDetailsPageState extends State<UserDetailsPage> {
       setState(() {
         firstName = data['firstName'];
         lastName = data['lastName'];
-        nickname = data['nickname'] ?? "";
         username = data['username'] ?? "";
         selectedTags = data.containsKey('dietaryTags') ? List<String>.from(data['dietaryTags']) : [];
         discoveryRadius = (data['discoveryRadius'] ?? 10.0).toDouble();
@@ -97,14 +95,19 @@ class UserDetailsPageState extends State<UserDetailsPage> {
           IconButton(
             icon: const Icon(Icons.logout, color: Colors.white),
             onPressed: () async {
+              final navigator = Navigator.of(context);
               await FirebaseAuth.instance.signOut();
               if (context.mounted) {
                 context.read<UserAuthProvider>().signOut();
-                Navigator.pushAndRemoveUntil(context, MaterialPageRoute(builder: (_) => const SignInPage()), (route) => false);
               }
+              navigator.pushAndRemoveUntil(
+                MaterialPageRoute(builder: (_) => const SignInPage()),
+                (route) => false,
+              );
             },
           ),
         ],
+
         title: const Text("Profile Settings", style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
       ),
       body: Center(
@@ -120,16 +123,32 @@ class UserDetailsPageState extends State<UserDetailsPage> {
                   const CircleAvatar(radius: 40, child: Icon(Icons.person, size: 40)),
                   const SizedBox(height: 20),
                   isEditing
-                      ? Column(
-                          children: [
-                            TextFormField(initialValue: firstName, decoration: const InputDecoration(hintText: "Enter first name", border: OutlineInputBorder()), onChanged: (_) => setState(() => hasChanges = true), onSaved: (val) => firstName = val),
-                            const SizedBox(height: 10),
-                            TextFormField(initialValue: lastName, decoration: const InputDecoration(hintText: "Enter last name", border: OutlineInputBorder()), onChanged: (_) => setState(() => hasChanges = true), onSaved: (val) => lastName = val),
-                            const SizedBox(height: 10),
-                            TextFormField(initialValue: nickname, decoration: const InputDecoration(hintText: "Enter nickname", border: OutlineInputBorder()), onChanged: (_) => setState(() => hasChanges = true), onSaved: (val) => nickname = val),
-                            const SizedBox(height: 10),
-                            TextFormField(initialValue: username, decoration: const InputDecoration(hintText: "Enter username", border: OutlineInputBorder()), onChanged: (_) => setState(() => hasChanges = true), onSaved: (val) => username = val),
-                          ],
+                      ? Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 15),
+                          child: Column(
+                            children: [
+                              TextFormField(
+                                initialValue: firstName,
+                                decoration: const InputDecoration(hintText: "Enter first name"),
+                                onChanged: (_) => setState(() => hasChanges = true),
+                                onSaved: (val) => firstName = val,
+                              ),
+                              const SizedBox(height: 15), // Spacing between fields
+                              TextFormField(
+                                initialValue: lastName,
+                                decoration: const InputDecoration(hintText: "Enter last name"),
+                                onChanged: (_) => setState(() => hasChanges = true),
+                                onSaved: (val) => lastName = val,
+                              ),
+                              const SizedBox(height: 15),
+                              TextFormField(
+                                initialValue: username,
+                                decoration: const InputDecoration(hintText: "Enter username"),
+                                onChanged: (_) => setState(() => hasChanges = true),
+                                onSaved: (val) => username = val,
+                              ),
+                            ],
+                          ),
                         )
                       : Column(
                           children: [
@@ -140,14 +159,29 @@ class UserDetailsPageState extends State<UserDetailsPage> {
                                 IconButton(icon: const Icon(Icons.edit), onPressed: () => setState(() { isEditing = true; hasChanges = true; })),
                               ],
                             ),
-                            if (nickname != null && nickname!.isNotEmpty) Text("\"$nickname\"", style: const TextStyle(fontSize: 18, fontStyle: FontStyle.italic, color: Colors.grey)),
                             if (username != null && username!.isNotEmpty) Text("@$username", style: const TextStyle(fontSize: 16, color: Colors.grey)),
                           ],
                         ),
                   const SizedBox(height: 20),
                   const Divider(),
-                  const Text("Dietary Preferences", style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
-                  const SizedBox(height: 10),
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(20),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(15),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.1),
+                          blurRadius: 10,
+                          offset: const Offset(0, 4),
+                        ),
+                      ],
+                    ),
+                    child: Column(
+                      children: [
+                        const Text("Dietary Preferences", style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+                        const SizedBox(height: 15),
                   Wrap(
                     spacing: 8,
                     alignment: WrapAlignment.center,
@@ -196,31 +230,42 @@ class UserDetailsPageState extends State<UserDetailsPage> {
                   const SizedBox(height: 30),
                   if (hasChanges)
                     ElevatedButton(
-                      style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF8B3A3A), foregroundColor: Colors.white),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color(0xFF8B3A3A),
+                        foregroundColor: Colors.white,
+                      ),
                       onPressed: () async {
                         _formKey.currentState!.save();
-                        await context.read<UserAuthProvider>().updateUserProfile({
-                          "firstName": firstName,
-                          "lastName": lastName,
-                          "nickname": nickname,
-                          "username": username,
-                          "dietaryTags": selectedTags,
-                          "discoveryRadius": discoveryRadius,
-                          "latitude": latitude,
-                          "longitude": longitude,
+                        await context
+                            .read<UserAuthProvider>()
+                            .updateUserProfile({
+                              "firstName": firstName,
+                              "lastName": lastName,
+                              "username": username,
+                              "dietaryTags": selectedTags,
+                            });
+                        if (!context.mounted) return;
+
+                        setState(() {
+                          isEditing = false;
+                          hasChanges = false;
                         });
-                        if (!mounted) return;
-                        setState(() { isEditing = false; hasChanges = false; });
-                        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("Profile & Proximity updated!")));
+                        
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(content: Text("Profile updated")),
+                        );
                       },
                       child: const Text("Save Changes"),
                     ),
                 ],
               ),
             ),
+                ]
           ),
         ),
       ),
+      )
+      )
     );
   }
 }

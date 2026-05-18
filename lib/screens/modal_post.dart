@@ -66,6 +66,18 @@ class _PostModalState extends State<PostModal> {
       initialDate: _selectedDate ?? DateTime.now(),
       firstDate: DateTime.now(),
       lastDate: DateTime(2030),
+      builder: (context, child) {
+        return Theme(
+          data: Theme.of(context).copyWith(
+            colorScheme: const ColorScheme.light(
+              primary: Color(0xFF8B3A3A),
+              onPrimary: Colors.white,
+              onSurface: Color(0xFF2C2C2C),
+            ),
+          ),
+          child: child!,
+        );
+      },
     );
     if (picked != null) setState(() => _selectedDate = picked);
   }
@@ -73,21 +85,44 @@ class _PostModalState extends State<PostModal> {
   Future<void> _showImageSourceSheet() async {
     showModalBottomSheet(
       context: context,
+      backgroundColor: const Color(0xFFFFF5F5),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
       builder: (BuildContext context) {
         return SafeArea(
           child: Wrap(
             children: <Widget>[
               ListTile(
-                leading: const Icon(Icons.photo_library),
-                title: const Text('Photo Library'),
+                leading: const Icon(
+                  Icons.photo_library,
+                  color: Color(0xFF8B3A3A),
+                ),
+                title: const Text(
+                  'PHOTO LIBRARY',
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.bold,
+                    letterSpacing: 1.2,
+                    color: Color(0xFF2C2C2C),
+                  ),
+                ),
                 onTap: () {
                   _pickImage(ImageSource.gallery);
                   Navigator.of(context).pop();
                 },
               ),
               ListTile(
-                leading: const Icon(Icons.photo_camera),
-                title: const Text('Camera'),
+                leading: const Icon(Icons.camera_alt, color: Color(0xFF8B3A3A)),
+                title: const Text(
+                  'CAMERA',
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.bold,
+                    letterSpacing: 1.2,
+                    color: Color(0xFF2C2C2C),
+                  ),
+                ),
                 onTap: () {
                   _pickImage(ImageSource.camera);
                   Navigator.of(context).pop();
@@ -116,180 +151,339 @@ class _PostModalState extends State<PostModal> {
     }
   }
 
+  InputDecoration _customInputDecoration(String label) {
+    return InputDecoration(
+      labelText: label,
+      labelStyle: TextStyle(color: Colors.grey[700], fontSize: 14),
+      filled: true,
+      fillColor: Colors.white,
+      enabledBorder: const OutlineInputBorder(
+        borderSide: BorderSide(color: Color(0xFF8B3A3A), width: 1),
+      ),
+      focusedBorder: const OutlineInputBorder(
+        borderSide: BorderSide(color: Color(0xFF8B3A3A), width: 2),
+      ),
+      errorBorder: const OutlineInputBorder(
+        borderSide: BorderSide(color: Colors.red, width: 1),
+      ),
+      focusedErrorBorder: const OutlineInputBorder(
+        borderSide: BorderSide(color: Colors.red, width: 2),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    return AlertDialog(
-      title: Text(widget.type == 'Edit' ? 'Edit Post' : "${widget.type} Post"),
-      content: Form(
-        key: _formKey,
-        child: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (_base64Image != null)
-                Container(
-                  height: 150,
-                  width: double.infinity,
-                  margin: const EdgeInsets.only(bottom: 15),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(10),
-                    image: DecorationImage(
-                      image: MemoryImage(base64Decode(_base64Image!)),
-                      fit: BoxFit.cover,
+    return Dialog(
+      backgroundColor: const Color(0xFFFFF5F5),
+      surfaceTintColor: Colors.transparent,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      clipBehavior: Clip.antiAlias,
+      child: SingleChildScrollView(
+        child: Padding(
+          padding: const EdgeInsets.all(24.0),
+          child: Form(
+            key: _formKey,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(
+                      widget.type == 'Edit'
+                          ? Icons.edit_note
+                          : Icons.add_circle_outline,
+                      size: 32,
+                      color: const Color(0xFF8B3A3A),
                     ),
-                  ),
-                ),
-              ElevatedButton.icon(
-                onPressed: _showImageSourceSheet,
-                icon: const Icon(Icons.camera_alt),
-                label: const Text('Add Photo'),
-                style: ElevatedButton.styleFrom(
-                  minimumSize: const Size.fromHeight(40),
-                ),
-              ),
-              TextFormField(
-                controller: _titleController,
-                decoration: const InputDecoration(labelText: 'Item Name'),
-                validator: (v) => v!.isEmpty ? 'Required' : null,
-              ),
-              TextFormField(
-                controller: _descController,
-                decoration: const InputDecoration(labelText: 'Description'),
-                validator: (v) => v!.isEmpty ? 'Required' : null,
-              ),
-              Row(
-                children: [
-                  Expanded(
-                    child: TextFormField(
-                      controller: _quantityController,
-                      keyboardType: TextInputType.text,
-                      decoration: const InputDecoration(labelText: 'Qty'),
-                      validator: (v) =>
-                          v == null || v.trim().isEmpty ? 'Required' : null,
+                    const SizedBox(width: 12),
+                    Text(
+                      widget.type == 'Edit' ? 'EDIT POST' : "CREATE POST",
+                      style: const TextStyle(
+                        fontSize: 24,
+                        fontWeight: FontWeight.w900,
+                        letterSpacing: 1.2,
+                        color: Color(0xFF2C2C2C),
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: DropdownButtonFormField<String>(
-                      isExpanded: true,
-                      initialValue: _selectedCategory,
-                      hint: const Text('Category'),
-                      items: _categories
-                          .map(
-                            (c) => DropdownMenuItem(
-                              value: c,
-                              child: Text(c, overflow: TextOverflow.ellipsis),
-                            ),
+                  ],
+                ),
+                const SizedBox(height: 32),
+                GestureDetector(
+                  onTap: _showImageSourceSheet,
+                  child: Container(
+                    height: 160,
+                    width: double.infinity,
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(4),
+                      border: Border.all(
+                        color: const Color(0xFF8B3A3A),
+                        width: 1,
+                      ),
+                    ),
+                    clipBehavior: Clip.antiAlias,
+                    child: _base64Image != null
+                        ? Image.memory(
+                            base64Decode(_base64Image!),
+                            fit: BoxFit.cover,
                           )
-                          .toList(),
-                      onChanged: (v) => setState(() => _selectedCategory = v),
-                      validator: (v) => v == null ? 'Required' : null,
+                        : const Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Icon(
+                                Icons.add_a_photo,
+                                size: 40,
+                                color: Color(0xFF8B3A3A),
+                              ),
+                              SizedBox(height: 12),
+                              Text(
+                                "TAP TO ADD PHOTO",
+                                style: TextStyle(
+                                  color: Color(0xFF8B3A3A),
+                                  fontWeight: FontWeight.bold,
+                                  letterSpacing: 1.2,
+                                ),
+                              ),
+                            ],
+                          ),
+                  ),
+                ),
+                const SizedBox(height: 24),
+                TextFormField(
+                  controller: _titleController,
+                  decoration: _customInputDecoration('ITEM NAME'),
+                  validator: (v) => v!.isEmpty ? 'Required' : null,
+                ),
+                const SizedBox(height: 16),
+                TextFormField(
+                  controller: _descController,
+                  maxLines: 3,
+                  decoration: _customInputDecoration(
+                    'DESCRIPTION',
+                  ).copyWith(alignLabelWithHint: true),
+                  validator: (v) => v!.isEmpty ? 'Required' : null,
+                ),
+                const SizedBox(height: 16),
+                Row(
+                  children: [
+                    Expanded(
+                      child: TextFormField(
+                        controller: _quantityController,
+                        keyboardType: TextInputType.text,
+                        decoration: _customInputDecoration('QTY'),
+                        validator: (v) =>
+                            v == null || v.trim().isEmpty ? 'Required' : null,
+                      ),
+                    ),
+                    const SizedBox(width: 16),
+                    Expanded(
+                      flex: 2,
+                      child: DropdownButtonFormField<String>(
+                        isExpanded: true,
+                        icon: const Icon(
+                          Icons.keyboard_arrow_down,
+                          color: Color(0xFF8B3A3A),
+                        ),
+                        initialValue: _selectedCategory,
+                        decoration: _customInputDecoration('CATEGORY'),
+                        items: _categories
+                            .map(
+                              (c) => DropdownMenuItem(
+                                value: c,
+                                child: Text(c, overflow: TextOverflow.ellipsis),
+                              ),
+                            )
+                            .toList(),
+                        onChanged: (v) => setState(() => _selectedCategory = v),
+                        validator: (v) => v == null ? 'Required' : null,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 16),
+                GestureDetector(
+                  onTap: () => _selectDate(context),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 16,
+                    ),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(4),
+                      border: Border.all(
+                        color: const Color(0xFF8B3A3A),
+                        width: 1,
+                      ),
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Row(
+                          children: [
+                            Icon(
+                              Icons.calendar_today,
+                              size: 18,
+                              color: _selectedDate == null
+                                  ? Colors.grey[600]
+                                  : const Color(0xFF8B3A3A),
+                            ),
+                            const SizedBox(width: 12),
+                            Text(
+                              _selectedDate == null
+                                  ? 'SELECT EXPIRY DATE'
+                                  : DateFormat(
+                                      'MMMM dd, yyyy',
+                                    ).format(_selectedDate!).toUpperCase(),
+                              style: TextStyle(
+                                fontSize: 14,
+                                color: _selectedDate == null
+                                    ? Colors.grey[700]
+                                    : const Color(0xFF2C2C2C),
+                                fontWeight: _selectedDate == null
+                                    ? FontWeight.normal
+                                    : FontWeight.w600,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
                     ),
                   ),
-                ],
-              ),
-              const SizedBox(height: 10),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    _selectedDate == null
-                        ? 'No Date'
-                        : DateFormat('yyyy-MM-dd').format(_selectedDate!),
-                  ),
-                  TextButton(
-                    onPressed: () => _selectDate(context),
-                    child: const Text('Pick Expiry'),
-                  ),
-                ],
-              ),
-            ],
+                ),
+                const SizedBox(height: 32),
+                Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton(
+                        onPressed: () => Navigator.pop(context),
+                        style: OutlinedButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(vertical: 16),
+                          side: const BorderSide(
+                            color: Color(0xFF8B3A3A),
+                            width: 1,
+                          ),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(4),
+                          ),
+                        ),
+                        child: const Text(
+                          "CANCEL",
+                          style: TextStyle(
+                            color: Color(0xFF8B3A3A),
+                            fontWeight: FontWeight.bold,
+                            letterSpacing: 1.2,
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 16),
+                    Expanded(
+                      child: ElevatedButton(
+                        onPressed: () async {
+                          if (_selectedDate == null) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text("Please pick an expiry date"),
+                              ),
+                            );
+                            return;
+                          }
+                          if (_formKey.currentState!.validate()) {
+                            _formKey.currentState!.save();
+                            final currentUser = context
+                                .read<UserAuthProvider>()
+                                .currentUser!;
+                            double? currentLat;
+                            double? currentLng;
+                            Map<String, dynamic>? currentGeo;
+                            try {
+                              bool serviceEnabled =
+                                  await Geolocator.isLocationServiceEnabled();
+                              if (serviceEnabled) {
+                                LocationPermission permission =
+                                    await Geolocator.checkPermission();
+                                if (permission == LocationPermission.denied) {
+                                  permission =
+                                      await Geolocator.requestPermission();
+                                }
+                                if (permission ==
+                                        LocationPermission.whileInUse ||
+                                    permission == LocationPermission.always) {
+                                  Position pos =
+                                      await Geolocator.getCurrentPosition(
+                                        desiredAccuracy: LocationAccuracy.low,
+                                      );
+                                  currentLat = pos.latitude;
+                                  currentLng = pos.longitude;
+                                  GeoFirePoint firePoint = GeoFirePoint(
+                                    GeoPoint(currentLat, currentLng),
+                                  );
+                                  currentGeo = firePoint.data;
+                                }
+                              }
+                            } catch (e) {}
+
+                            if (!context.mounted) return;
+
+                            FoodItem temp = FoodItem(
+                              userId: currentUser.uid,
+                              userName:
+                                  currentUser.displayName ??
+                                  currentUser.email!.split('@')[0],
+                              title: _titleController.text.trim(),
+                              description: _descController.text.trim(),
+                              category: _selectedCategory!,
+                              quantity: _quantityController.text.trim(),
+                              expirationDate: _selectedDate!,
+                              createdAt: widget.type == 'Add'
+                                  ? DateTime.now()
+                                  : widget.item!.createdAt,
+                              imageUrl: _base64Image,
+                              latitude: currentLat,
+                              longitude: currentLng,
+                              geo: currentGeo,
+                            );
+
+                            if (widget.type == 'Add') {
+                              context.read<FoodItemProvider>().addFoodItem(
+                                temp,
+                              );
+                            } else {
+                              context.read<FoodItemProvider>().editFoodItem(
+                                widget.item!.id!,
+                                temp,
+                              );
+                            }
+                            Navigator.pop(context);
+                          }
+                        },
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: const Color(0xFF8B3A3A),
+                          foregroundColor: Colors.white,
+                          padding: const EdgeInsets.symmetric(vertical: 16),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(4),
+                          ),
+                        ),
+                        child: Text(
+                          widget.type == 'Add' ? 'PUBLISH' : 'UPDATE',
+                          style: const TextStyle(
+                            fontWeight: FontWeight.bold,
+                            letterSpacing: 1.2,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
           ),
         ),
       ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context),
-          child: const Text("Cancel"),
-        ),
-        TextButton(
-          onPressed: () async {
-            if (_selectedDate == null) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text("Please pick an expiry date")),
-              );
-              return;
-            }
-
-            if (_formKey.currentState!.validate()) {
-              _formKey.currentState!.save();
-
-              final currentUser = context.read<UserAuthProvider>().currentUser!;
-
-              double? currentLat;
-              double? currentLng;
-              Map<String, dynamic>? currentGeo;
-
-              try {
-                bool serviceEnabled =
-                    await Geolocator.isLocationServiceEnabled();
-                if (serviceEnabled) {
-                  LocationPermission permission =
-                      await Geolocator.checkPermission();
-                  if (permission == LocationPermission.denied) {
-                    permission = await Geolocator.requestPermission();
-                  }
-                  if (permission == LocationPermission.whileInUse ||
-                      permission == LocationPermission.always) {
-                    Position pos = await Geolocator.getCurrentPosition(
-                      desiredAccuracy: LocationAccuracy.low,
-                    );
-                    currentLat = pos.latitude;
-                    currentLng = pos.longitude;
-                    GeoFirePoint firePoint = GeoFirePoint(
-                      GeoPoint(currentLat, currentLng),
-                    );
-                    currentGeo = firePoint.data;
-                  }
-                }
-              } catch (e) {
-                debugPrint("Location fetch failed: $e");
-              }
-
-              if (!context.mounted) return;
-
-              FoodItem temp = FoodItem(
-                userId: currentUser.uid,
-                userName:
-                    currentUser.displayName ?? currentUser.email!.split('@')[0],
-                title: _titleController.text.trim(),
-                description: _descController.text.trim(),
-                category: _selectedCategory!,
-                quantity: _quantityController.text.trim(),
-                expirationDate: _selectedDate!,
-                createdAt: widget.type == 'Add'
-                    ? DateTime.now()
-                    : widget.item!.createdAt,
-                imageUrl: _base64Image,
-                latitude: currentLat,
-                longitude: currentLng,
-                geo: currentGeo,
-              );
-
-              if (widget.type == 'Add') {
-                context.read<FoodItemProvider>().addFoodItem(temp);
-              } else {
-                context.read<FoodItemProvider>().editFoodItem(
-                  widget.item!.id!,
-                  temp,
-                );
-              }
-              Navigator.pop(context);
-            }
-          },
-          child: Text(widget.type == 'Add' ? 'Add' : 'Save'),
-        ),
-      ],
     );
   }
 }

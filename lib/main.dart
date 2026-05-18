@@ -29,7 +29,26 @@ class MyApp extends StatelessWidget {
       title: 'Elbigayan',
       initialRoute: '/',
       routes: {'/': (context) => const HomePage()},
-      theme: ThemeData(primarySwatch: Colors.green),
+      theme: ThemeData(
+        useMaterial3: true,
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: const Color(0xFF8B3A3A),
+          primary: const Color(0xFF8B3A3A),
+          secondary: const Color(0xFF2C2C2C),
+        ),
+        inputDecorationTheme: InputDecorationTheme(
+          filled: true,
+          fillColor: Colors.grey[100],
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(12),
+            borderSide: BorderSide.none,
+          ),
+          focusedBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(12),
+            borderSide: const BorderSide(color: Color(0xFF8B3A3A), width: 2),
+          ),
+        ),
+      ),
     );
   }
 }

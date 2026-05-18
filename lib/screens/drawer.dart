@@ -4,6 +4,7 @@ import '../providers/food_item_provider.dart';
 import 'package:provider/provider.dart';
 import '../providers/auth_provider.dart';
 import 'user_details_page.dart';
+import 'signin_page.dart';
 
 class DrawerWidget extends StatefulWidget {
   final User? user;
@@ -18,14 +19,34 @@ class _DrawerWidgetState extends State<DrawerWidget> {
   Widget build(BuildContext context) {
     return Drawer(
       child: ListView(
+        padding: EdgeInsets.zero,
         children: [
-          DrawerHeader(child: Text(widget.user!.email!)),
+          UserAccountsDrawerHeader(
+            decoration: const BoxDecoration(color: Color(0xFF2C2C2C)),
+            accountName: Text(
+              widget.user!.displayName ?? "User",
+              style: const TextStyle(fontWeight: FontWeight.bold),
+            ),
+            accountEmail: Text(widget.user!.email ?? ""),
+            currentAccountPicture: const CircleAvatar(
+              backgroundColor: Color(0xFF8B3A3A),
+              child: Icon(Icons.person, color: Colors.white, size: 40),
+            ),
+          ),
           ListTile(
-            title: const Text('Feed'),
+            leading: const Icon(Icons.dynamic_feed, color: Color(0xFF8B3A3A)),
+            title: const Text(
+              'Feed',
+              style: TextStyle(fontWeight: FontWeight.bold),
+            ),
             onTap: () => Navigator.popUntil(context, ModalRoute.withName('/')),
           ),
           ListTile(
-            title: const Text('User Details'),
+            leading: const Icon(Icons.settings, color: Color(0xFF8B3A3A)),
+            title: const Text(
+              'User Details',
+              style: TextStyle(fontWeight: FontWeight.bold),
+            ),
             onTap: () {
               Navigator.pop(context);
               Navigator.push(
@@ -37,12 +58,22 @@ class _DrawerWidgetState extends State<DrawerWidget> {
             },
           ),
           ListTile(
+            leading: const Icon(Icons.logout, color: Colors.red),
             title: const Text('Sign Out'),
-            onTap: () {
-              //this erase local memory first so the next user starts with a blank slate
+            onTap: () async {
+              final navigator = Navigator.of(context);
+
               context.read<FoodItemProvider>().clearFoodItems();
-              //terminates the Firebase Auth session
-              context.read<UserAuthProvider>().signOut();
+              await FirebaseAuth.instance.signOut();
+
+              if (context.mounted) {
+                context.read<UserAuthProvider>().signOut();
+              }
+
+              navigator.pushAndRemoveUntil(
+                MaterialPageRoute(builder: (_) => const SignInPage()),
+                (route) => false,
+              );
             },
           ),
         ],

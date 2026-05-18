@@ -364,7 +364,8 @@ class _FeedPageState extends State<FeedPage> {
           onPressed: () => showDialog(context: context, builder: (context) => const PostModal(type: 'Add')),
           backgroundColor: const Color(0xFF8B3A3A),
           foregroundColor: Colors.white,
-          child: const Icon(Icons.add),
+          elevation: 4, 
+          child: const Icon(Icons.post_add, size: 28),
         ),
       ),
     );
