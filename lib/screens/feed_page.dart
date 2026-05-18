@@ -8,6 +8,7 @@ import 'modal_post.dart';
 import 'drawer.dart';
 import 'dart:convert';
 import 'package:geolocator/geolocator.dart';
+import 'verification_page.dart';
 
 class FeedPage extends StatefulWidget {
   final User user;
@@ -311,6 +312,41 @@ class _FeedPageState extends State<FeedPage> {
         drawer: DrawerWidget(user: widget.user),
         body: Column(
           children: [
+            if (!_isUserVerified)
+              Container(
+                width: double.infinity,
+                color: const Color(0xFF8B3A3A),
+                padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 10),
+                child: Row(
+                  children: [
+                    const Icon(Icons.info_outline, color: Colors.white, size: 18),
+                    const SizedBox(width: 8),
+                    const Expanded(
+                      child: Text(
+                        "Get verified to post and request items",
+                        style: TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold),
+                      ),
+                    ),
+                    ElevatedButton(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.white,
+                        foregroundColor: const Color(0xFF8B3A3A),
+                        padding: const EdgeInsets.symmetric(horizontal: 10),
+                        minimumSize: const Size(0, 30),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
+                      ),
+                      onPressed: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(builder: (_) => const VerificationPage()),
+                        ).then((_) => _loadUserProfileData());
+                      },
+                      child: const Text("Verify", style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
+                    ),
+                  ],
+                ),
+              ),
+              
             Padding(
               padding: const EdgeInsets.all(10),
               child: Align(
