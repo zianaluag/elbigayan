@@ -6,6 +6,7 @@ import 'package:geolocator/geolocator.dart';
 import '../providers/auth_provider.dart';
 import 'signin_page.dart';
 import 'feed_page.dart';
+import 'verification_page.dart';
 
 class UserDetailsPage extends StatefulWidget {
   final User? user;
@@ -30,6 +31,8 @@ class UserDetailsPageState extends State<UserDetailsPage> {
   bool isEditing = false;
   bool hasChanges = false;
 
+  bool isVerified = false;
+
   final List<String> _availableTags = ['Vegan', 'Home-Cooked', 'Raw Ingredients', 'Halal', 'Snack', 'Other'];
 
   @override
@@ -50,6 +53,7 @@ class UserDetailsPageState extends State<UserDetailsPage> {
         discoveryRadius = (data['discoveryRadius'] ?? 10.0).toDouble();
         latitude = data['latitude'];
         longitude = data['longitude'];
+        isVerified = data['isVerified'] ?? false;
       });
     }
   }
@@ -156,12 +160,38 @@ class UserDetailsPageState extends State<UserDetailsPage> {
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
                                 Text("$firstName $lastName", style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
+                                if (isVerified) ...[
+                                  const SizedBox(width: 5),
+                                  const Icon(Icons.verified, color: Colors.green, size: 22),
+                                ],
                                 IconButton(icon: const Icon(Icons.edit), onPressed: () => setState(() { isEditing = true; hasChanges = true; })),
                               ],
                             ),
                             if (username != null && username!.isNotEmpty) Text("@$username", style: const TextStyle(fontSize: 16, color: Colors.grey)),
                           ],
                         ),
+
+                  if (!isVerified) ...[
+                    const SizedBox(height: 10),
+                    ElevatedButton.icon(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color(0xFF892E25),
+                        foregroundColor: Colors.white,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(6),
+                        ),
+                      ),
+                      onPressed: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(builder: (_) => const VerificationPage()),
+                        ).then((_) => _loadUserData());
+                      },
+                      icon: const Icon(Icons.verified_user),
+                      label: const Text("Get Verified", style: TextStyle(fontWeight: FontWeight.bold)),
+                    ),
+                  ],
+                  
                   const SizedBox(height: 20),
                   const Divider(),
                   Container(

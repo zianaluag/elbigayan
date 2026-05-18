@@ -42,6 +42,9 @@ class FirebaseAuthApi {
           'lastName': lastName,
           'username': username,
           'email': email,
+          'isVerified': false,
+          'verificationSelfie': null,
+          'verificationDate': null,
         });
       }
       return null;
@@ -66,7 +69,10 @@ class FirebaseAuthApi {
     }
   }
 
-  Future<void> updateUserProfile(String uid, Map<String, dynamic> updatedData) async {
+  Future<void> updateUserProfile(
+    String uid,
+    Map<String, dynamic> updatedData,
+  ) async {
     try {
       await db.collection("users").doc(uid).update(updatedData);
     } on FirebaseException catch (e) {

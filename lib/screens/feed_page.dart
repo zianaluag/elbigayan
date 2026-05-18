@@ -8,6 +8,7 @@ import 'modal_post.dart';
 import 'drawer.dart';
 import 'dart:convert';
 import 'package:geolocator/geolocator.dart';
+import 'verification_page.dart';
 
 class FeedPage extends StatefulWidget {
   final User user;
@@ -24,6 +25,7 @@ class _FeedPageState extends State<FeedPage> {
   double? _myLat; 
   double? _myLng; 
   final List<String> _categories = ['All', 'Vegan', 'Home-Cooked', 'Raw Ingredients', 'Halal', 'Snack', 'Other'];
+  bool _isUserVerified = false;
 
   @override
   void initState() {
@@ -40,6 +42,7 @@ class _FeedPageState extends State<FeedPage> {
         if (data.containsKey('discoveryRadius')) _discoveryRadius = (data['discoveryRadius']).toDouble();
         if (data.containsKey('latitude')) _myLat = data['latitude'];
         if (data.containsKey('longitude')) _myLng = data['longitude'];
+        _isUserVerified = data['isVerified'] ?? false;
       });
       
       if (mounted) {
@@ -186,9 +189,11 @@ class _FeedPageState extends State<FeedPage> {
                           children: [
                             if (foodItem.userId != widget.user.uid && foodItem.status == 'Available')
                               ElevatedButton(
-                                onPressed: () => _confirmInterest(foodItem, isInterested),
+                                onPressed: _isUserVerified ? () => _confirmInterest(foodItem, isInterested) : null,
                                 style: ElevatedButton.styleFrom(
-                                  backgroundColor: isInterested ? Colors.red : const Color(0xFF8B3A3A),
+                                  backgroundColor: _isUserVerified
+                                      ? (isInterested ? Colors.red : const Color(0xFF8B3A3A))
+                                      : Colors.grey,
                                   foregroundColor: Colors.white,
                                   padding: const EdgeInsets.symmetric(horizontal: 16),
                                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
@@ -309,6 +314,41 @@ class _FeedPageState extends State<FeedPage> {
         drawer: DrawerWidget(user: widget.user),
         body: Column(
           children: [
+            if (!_isUserVerified)
+              Container(
+                width: double.infinity,
+                color: const Color(0xFF8B3A3A),
+                padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 10),
+                child: Row(
+                  children: [
+                    const Icon(Icons.info_outline, color: Colors.white, size: 18),
+                    const SizedBox(width: 8),
+                    const Expanded(
+                      child: Text(
+                        "Get verified to post and request items",
+                        style: TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold),
+                      ),
+                    ),
+                    ElevatedButton(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.white,
+                        foregroundColor: const Color(0xFF8B3A3A),
+                        padding: const EdgeInsets.symmetric(horizontal: 10),
+                        minimumSize: const Size(0, 30),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
+                      ),
+                      onPressed: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(builder: (_) => const VerificationPage()),
+                        ).then((_) => _loadUserProfileData());
+                      },
+                      child: const Text("Verify", style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
+                    ),
+                  ],
+                ),
+              ),
+
             Padding(
               padding: const EdgeInsets.all(10),
               child: Align(
@@ -361,11 +401,12 @@ class _FeedPageState extends State<FeedPage> {
           ],
         ),
         floatingActionButton: FloatingActionButton(
-          onPressed: () => showDialog(context: context, builder: (context) => const PostModal(type: 'Add')),
-          backgroundColor: const Color(0xFF8B3A3A),
+          onPressed: _isUserVerified
+              ? () => showDialog(context: context, builder: (context) => const PostModal(type: 'Add'))
+              : null,
+          backgroundColor: _isUserVerified ? const Color(0xFF8B3A3A) : Colors.grey,
           foregroundColor: Colors.white,
-          elevation: 4, 
-          child: const Icon(Icons.post_add, size: 28),
+          child: const Icon(Icons.add),
         ),
       ),
     );
