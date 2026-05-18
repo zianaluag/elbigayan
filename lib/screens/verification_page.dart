@@ -92,6 +92,14 @@ class _VerificationPageState extends State<VerificationPage> {
                 openCameraButton,
               ] else
                 preview,
+              const SizedBox(height: 20),
+              TextButton(
+                onPressed: _isSubmitting ? null : () => Navigator.pop(context),
+                child: const Text(
+                  "Skip for now",
+                  style: TextStyle(color: Colors.black54, fontSize: 14),
+                ),
+              ),
             ],
           ),
         ),
