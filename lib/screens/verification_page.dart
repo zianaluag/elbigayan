@@ -1,6 +1,9 @@
 import 'dart:convert';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:provider/provider.dart';
+import '../providers/auth_provider.dart';
 
 class VerificationPage extends StatefulWidget {
   const VerificationPage({super.key});
@@ -10,6 +13,7 @@ class VerificationPage extends StatefulWidget {
 }
 
 class _VerificationPageState extends State<VerificationPage> {
+  bool _isSubmitting = false;
   String? _base64Image;
 
   // camera-only selfie, same quality settings as modal_post
@@ -28,6 +32,25 @@ class _VerificationPageState extends State<VerificationPage> {
         _base64Image = base64Encode(bytes);
       });
     }
+  }
+
+  // auto-grant verified status on submit
+  Future<void> _submitSelfie() async {
+    if (_base64Image == null) return;
+    setState(() => _isSubmitting = true);
+
+    await context.read<UserAuthProvider>().updateUserProfile({
+      'isVerified': true,
+      'verificationSelfie': _base64Image,
+      'verificationDate': FieldValue.serverTimestamp(),
+    });
+
+    if (!mounted) return;
+    setState(() => _isSubmitting = false);
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(const SnackBar(content: Text("You're now verified!")));
+    Navigator.pop(context);
   }
 
   @override
@@ -91,15 +114,70 @@ class _VerificationPageState extends State<VerificationPage> {
     ),
   );
 
-  Widget get preview => Container(
-    height: 300,
-    width: double.infinity,
-    decoration: BoxDecoration(
-      borderRadius: BorderRadius.circular(10),
-      image: DecorationImage(
-        image: MemoryImage(base64Decode(_base64Image!)),
-        fit: BoxFit.cover,
+  Widget get preview => Column(
+    children: [
+      Container(
+        height: 300,
+        width: double.infinity,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(10),
+          image: DecorationImage(
+            image: MemoryImage(base64Decode(_base64Image!)),
+            fit: BoxFit.cover,
+          ),
+        ),
       ),
-    ),
+      const SizedBox(height: 20),
+      Row(
+        children: [
+          Expanded(
+            child: OutlinedButton.icon(
+              style: OutlinedButton.styleFrom(
+                foregroundColor: const Color(0xFF892E25),
+                minimumSize: const Size.fromHeight(50),
+                side: const BorderSide(color: Color(0xFF892E25), width: 2),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(6),
+                ),
+              ),
+              onPressed: _isSubmitting ? null : _pickSelfie,
+              icon: const Icon(Icons.refresh),
+              label: const Text(
+                "Retake",
+                style: TextStyle(fontWeight: FontWeight.bold),
+              ),
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: ElevatedButton.icon(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFF892E25),
+                foregroundColor: Colors.white,
+                minimumSize: const Size.fromHeight(50),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(6),
+                ),
+              ),
+              onPressed: _isSubmitting ? null : _submitSelfie,
+              icon: _isSubmitting
+                  ? const SizedBox(
+                      width: 16,
+                      height: 16,
+                      child: CircularProgressIndicator(
+                        color: Colors.white,
+                        strokeWidth: 2,
+                      ),
+                    )
+                  : const Icon(Icons.check),
+              label: const Text(
+                "Submit",
+                style: TextStyle(fontWeight: FontWeight.bold),
+              ),
+            ),
+          ),
+        ],
+      ),
+    ],
   );
 }
