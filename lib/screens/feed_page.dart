@@ -189,9 +189,11 @@ class _FeedPageState extends State<FeedPage> {
                           children: [
                             if (foodItem.userId != widget.user.uid && foodItem.status == 'Available')
                               ElevatedButton(
-                                onPressed: () => _confirmInterest(foodItem, isInterested),
+                                onPressed: _isUserVerified ? () => _confirmInterest(foodItem, isInterested) : null,
                                 style: ElevatedButton.styleFrom(
-                                  backgroundColor: isInterested ? Colors.red : const Color(0xFF8B3A3A),
+                                  backgroundColor: _isUserVerified
+                                      ? (isInterested ? Colors.red : const Color(0xFF8B3A3A))
+                                      : Colors.grey,
                                   foregroundColor: Colors.white,
                                   padding: const EdgeInsets.symmetric(horizontal: 16),
                                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
@@ -346,7 +348,7 @@ class _FeedPageState extends State<FeedPage> {
                   ],
                 ),
               ),
-              
+
             Padding(
               padding: const EdgeInsets.all(10),
               child: Align(
@@ -399,11 +401,12 @@ class _FeedPageState extends State<FeedPage> {
           ],
         ),
         floatingActionButton: FloatingActionButton(
-          onPressed: () => showDialog(context: context, builder: (context) => const PostModal(type: 'Add')),
-          backgroundColor: const Color(0xFF8B3A3A),
+          onPressed: _isUserVerified
+              ? () => showDialog(context: context, builder: (context) => const PostModal(type: 'Add'))
+              : null,
+          backgroundColor: _isUserVerified ? const Color(0xFF8B3A3A) : Colors.grey,
           foregroundColor: Colors.white,
-          elevation: 4, 
-          child: const Icon(Icons.post_add, size: 28),
+          child: const Icon(Icons.add),
         ),
       ),
     );
