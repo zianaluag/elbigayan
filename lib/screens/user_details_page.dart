@@ -58,28 +58,64 @@ class UserDetailsPageState extends State<UserDetailsPage> {
     }
   }
 
-  Future<void> _getLocation() async {
+Future<void> _getLocation() async {
     setState(() => isLocating = true);
-    bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
-    if (!serviceEnabled) {
-      setState(() => isLocating = false);
-      return;
-    }
-    LocationPermission permission = await Geolocator.checkPermission();
-    if (permission == LocationPermission.denied) {
-      permission = await Geolocator.requestPermission();
-      if (permission == LocationPermission.denied) {
-        setState(() => isLocating = false);
+    final messenger = ScaffoldMessenger.of(context);
+
+    try {
+      bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
+      if (!serviceEnabled) {
+        messenger.showSnackBar(
+          const SnackBar(content: Text("Please turn on your phone's GPS/Location setting.")),
+        );
+        if (mounted) setState(() => isLocating = false);
         return;
       }
+
+      LocationPermission permission = await Geolocator.checkPermission();
+      if (permission == LocationPermission.denied) {
+        permission = await Geolocator.requestPermission();
+        if (permission == LocationPermission.denied) {
+          messenger.showSnackBar(
+            const SnackBar(content: Text("Location permission denied. Cannot update GPS.")),
+          );
+          if (mounted) setState(() => isLocating = false);
+          return;
+        }
+      }
+
+      if (permission == LocationPermission.deniedForever) {
+        messenger.showSnackBar(
+          const SnackBar(content: Text("Permissions permanently denied. Please enable in phone settings.")),
+        );
+        if (mounted) setState(() => isLocating = false);
+        return;
+      }
+
+      Position position = await Geolocator.getCurrentPosition(
+        desiredAccuracy: LocationAccuracy.medium,
+        timeLimit: const Duration(seconds: 15),
+      );
+
+      if (mounted) {
+        setState(() {
+          latitude = position.latitude;
+          longitude = position.longitude;
+          hasChanges = true;
+          isLocating = false;
+        });
+      }
+
+      messenger.showSnackBar(
+        const SnackBar(content: Text("Location captured successfully! Don't forget to Save.")),
+      );
+
+    } catch (e) {
+      messenger.showSnackBar(
+        SnackBar(content: Text("Failed to get location: $e")),
+      );
+      if (mounted) setState(() => isLocating = false);
     }
-    Position position = await Geolocator.getCurrentPosition();
-    setState(() {
-      latitude = position.latitude;
-      longitude = position.longitude;
-      hasChanges = true;
-      isLocating = false;
-    });
   }
 
   @override
@@ -263,29 +299,57 @@ class UserDetailsPageState extends State<UserDetailsPage> {
                       style: ElevatedButton.styleFrom(
                         backgroundColor: const Color(0xFF8B3A3A),
                         foregroundColor: Colors.white,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
                       ),
-                      onPressed: () async {
+                onPressed: () async {
                         _formKey.currentState!.save();
-                        await context
-                            .read<UserAuthProvider>()
-                            .updateUserProfile({
-                              "firstName": firstName,
-                              "lastName": lastName,
-                              "username": username,
-                              "dietaryTags": selectedTags,
-                            });
-                        if (!context.mounted) return;
+                        final messenger = ScaffoldMessenger.of(context);
+                        final authProvider = context.read<UserAuthProvider>();
 
-                        setState(() {
-                          isEditing = false;
-                          hasChanges = false;
-                        });
-                        
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(content: Text("Profile updated")),
-                        );
+                        try {
+                          Map<String, dynamic> updatedData = {
+                            "firstName": firstName,
+                            "lastName": lastName,
+                            "username": username,
+                            "dietaryTags": selectedTags,
+                            "discoveryRadius": discoveryRadius,
+                            "latitude": latitude,
+                            "longitude": longitude,
+                          };
+
+                          await FirebaseFirestore.instance
+                              .collection("users")
+                              .doc(widget.user!.uid)
+                              .update(updatedData);
+
+                          authProvider.updateUserProfile(updatedData);
+
+                          if (mounted) {
+                            setState(() {
+                              isEditing = false;
+                              hasChanges = false;
+                            });
+                          }
+
+                          messenger.showSnackBar(
+                            const SnackBar(content: Text("Profile and Location updated successfully!")),
+                          );
+                          
+                        } catch (e) {
+                          messenger.showSnackBar(
+                            SnackBar(content: Text("Failed to save to database: $e")),
+                          );
+                        }
                       },
-                      child: const Text("Save Changes"),
+                      child: const Text(
+                        "SAVE CHANGES",
+                        style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          letterSpacing: 1.5,
+                        ),
+                      ),
                     ),
                 ],
               ),
