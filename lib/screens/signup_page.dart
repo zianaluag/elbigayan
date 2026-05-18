@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/auth_provider.dart';
+import 'verification_prompt_page.dart';
 
 class SignUpPage extends StatefulWidget {
   const SignUpPage({super.key});
@@ -247,7 +248,14 @@ class _SignUpState extends State<SignUpPage> {
                 _isLoading = false;
                 errorMessage = message;
               });
-              if (mounted && message == null) Navigator.pop(context);
+              if (mounted && message == null) {
+                Navigator.pushReplacement(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => const VerificationPromptPage(),
+                  ),
+                );
+              }
             }
           },
     child: _isLoading
