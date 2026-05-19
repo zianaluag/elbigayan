@@ -52,7 +52,7 @@ class _PostModalState extends State<PostModal> {
       _selectedCategory = widget.item!.category;
       _selectedDate = widget.item!.expirationDate;
       _base64Image = widget.item!.imageUrl;
-      _base64Image2 = widget.item!.imageUrl;
+      _base64Image2 = widget.item!.imageUrl2;
     }
   }
 
