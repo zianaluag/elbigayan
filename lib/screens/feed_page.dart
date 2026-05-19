@@ -148,11 +148,24 @@ class _FeedPageState extends State<FeedPage> {
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             Text(
-                              "${foodItem.userName} | ${_getTimeAgo(foodItem.createdAt)} | ${foodItem.interestedUsers.length} INT",
+                              "${foodItem.userName} | ${_getTimeAgo(foodItem.createdAt)}",
                               style: const TextStyle(fontSize: 9, fontWeight: FontWeight.bold, color: Colors.grey),
                             ),
-                            if (distanceString.isNotEmpty)
-                              Text(distanceString, style: const TextStyle(fontSize: 9, fontWeight: FontWeight.bold, color: Colors.blue)),
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.end,
+                              children: [
+                                if (foodItem.address != null)
+                                  Text(
+                                    foodItem.address!,
+                                    style: const TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: Color(0xFF2C2C2C)),
+                                  ),
+                                if (distanceString.isNotEmpty)
+                                  Text(
+                                    distanceString, 
+                                    style: const TextStyle(fontSize: 9, fontWeight: FontWeight.bold, color: Colors.blue),
+                                  ),
+                              ],
+                            ),
                           ],
                         ),
                         const SizedBox(height: 4),
