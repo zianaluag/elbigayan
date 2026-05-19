@@ -13,6 +13,7 @@ class FoodItem {
   DateTime? createdAt;
   String status;
   String? imageUrl;
+  String? imageUrl2;
   List<String> interestedUsers;
   String? receiverId;
   String? receiverName;
@@ -32,6 +33,7 @@ class FoodItem {
     this.createdAt,
     this.status = "Available",
     this.imageUrl,
+    required this.imageUrl2,
     this.interestedUsers = const [],
     this.receiverId,
     this.receiverName,
@@ -50,11 +52,14 @@ class FoodItem {
       category: json['category'] ?? '',
       quantity: json['quantity']?.toString() ?? '',
       expirationDate: json['expirationDate'] != null
-        ? (json['expirationDate'] as Timestamp).toDate()
-        : DateTime.now(),
-      createdAt: json['createdAt'] != null ? (json['createdAt'] as Timestamp).toDate() : DateTime.now(),
+          ? (json['expirationDate'] as Timestamp).toDate()
+          : DateTime.now(),
+      createdAt: json['createdAt'] != null
+          ? (json['createdAt'] as Timestamp).toDate()
+          : DateTime.now(),
       status: json['status'] ?? 'Available',
       imageUrl: json['imageUrl'],
+      imageUrl2: json['imageUrl2'],
       interestedUsers: List<String>.from(json['interestedUsers'] ?? []),
       receiverId: json['receiverId'],
       receiverName: json['receiverName'],
@@ -63,12 +68,12 @@ class FoodItem {
       geo: json['geo'] as Map<String, dynamic>?,
     );
   }
-  
- static List<FoodItem> fromJsonArray(String jsonData) {
+
+  static List<FoodItem> fromJsonArray(String jsonData) {
     final Iterable<dynamic> data = jsonDecode(jsonData);
     return data.map<FoodItem>((dynamic d) => FoodItem.fromJson(d)).toList();
   }
-  
+
   Map<String, dynamic> toJson() {
     return {
       'userId': userId,
@@ -78,9 +83,12 @@ class FoodItem {
       'category': category,
       'quantity': quantity,
       'expirationDate': Timestamp.fromDate(expirationDate),
-      'createdAt': createdAt != null ? Timestamp.fromDate(createdAt!) : FieldValue.serverTimestamp(),
+      'createdAt': createdAt != null
+          ? Timestamp.fromDate(createdAt!)
+          : FieldValue.serverTimestamp(),
       'status': status,
       'imageUrl': imageUrl,
+      'imageUrl2': imageUrl2,
       'interestedUsers': interestedUsers,
       'receiverId': receiverId,
       'receiverName': receiverName,

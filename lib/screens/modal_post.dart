@@ -29,6 +29,7 @@ class _PostModalState extends State<PostModal> {
   String? _selectedCategory;
   DateTime? _selectedDate;
   String? _base64Image;
+  String? _base64Image2;
 
   final List<String> _categories = [
     'Vegan',
@@ -49,6 +50,7 @@ class _PostModalState extends State<PostModal> {
       _selectedCategory = widget.item!.category;
       _selectedDate = widget.item!.expirationDate;
       _base64Image = widget.item!.imageUrl;
+      _base64Image2 = widget.item!.imageUrl;
     }
   }
 
@@ -82,7 +84,7 @@ class _PostModalState extends State<PostModal> {
     if (picked != null) setState(() => _selectedDate = picked);
   }
 
-  Future<void> _showImageSourceSheet() async {
+  Future<void> _showImageSourceSheet(int number) async {
     showModalBottomSheet(
       context: context,
       backgroundColor: const Color(0xFFFFF5F5),
@@ -93,25 +95,26 @@ class _PostModalState extends State<PostModal> {
         return SafeArea(
           child: Wrap(
             children: <Widget>[
-              ListTile(
-                leading: const Icon(
-                  Icons.photo_library,
-                  color: Color(0xFF8B3A3A),
-                ),
-                title: const Text(
-                  'PHOTO LIBRARY',
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.bold,
-                    letterSpacing: 1.2,
-                    color: Color(0xFF2C2C2C),
+              if (number == 0)
+                ListTile(
+                  leading: const Icon(
+                    Icons.photo_library,
+                    color: Color(0xFF8B3A3A),
                   ),
+                  title: const Text(
+                    'PHOTO LIBRARY',
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.bold,
+                      letterSpacing: 1.2,
+                      color: Color(0xFF2C2C2C),
+                    ),
+                  ),
+                  onTap: () {
+                    _pickImage(ImageSource.gallery, "Item");
+                    Navigator.of(context).pop();
+                  },
                 ),
-                onTap: () {
-                  _pickImage(ImageSource.gallery);
-                  Navigator.of(context).pop();
-                },
-              ),
               ListTile(
                 leading: const Icon(Icons.camera_alt, color: Color(0xFF8B3A3A)),
                 title: const Text(
@@ -124,7 +127,12 @@ class _PostModalState extends State<PostModal> {
                   ),
                 ),
                 onTap: () {
-                  _pickImage(ImageSource.camera);
+                  if (number == 0) {
+                    _pickImage(ImageSource.camera, "Item");
+                  } else {
+                    _pickImage(ImageSource.camera, "Expiry");
+                  }
+
                   Navigator.of(context).pop();
                 },
               ),
@@ -135,7 +143,7 @@ class _PostModalState extends State<PostModal> {
     );
   }
 
-  Future<void> _pickImage(ImageSource source) async {
+  Future<void> _pickImage(ImageSource source, String target) async {
     final ImagePicker picker = ImagePicker();
     final XFile? image = await picker.pickImage(
       source: source,
@@ -143,10 +151,15 @@ class _PostModalState extends State<PostModal> {
       maxWidth: 400,
     );
 
-    if (image != null) {
+    if (image != null && target == "Item") {
       final bytes = await image.readAsBytes();
       setState(() {
         _base64Image = base64Encode(bytes);
+      });
+    } else if ((image != null && target == "Expiry")) {
+      final bytes = await image.readAsBytes();
+      setState(() {
+        _base64Image2 = base64Encode(bytes);
       });
     }
   }
@@ -211,7 +224,9 @@ class _PostModalState extends State<PostModal> {
                 ),
                 const SizedBox(height: 32),
                 GestureDetector(
-                  onTap: _showImageSourceSheet,
+                  onTap: () {
+                    _showImageSourceSheet(0);
+                  },
                   child: Container(
                     height: 160,
                     width: double.infinity,
@@ -354,6 +369,55 @@ class _PostModalState extends State<PostModal> {
                   ),
                 ),
                 const SizedBox(height: 32),
+
+                GestureDetector(
+                  onTap: () {
+                    _showImageSourceSheet(1);
+                  },
+                  child: Container(
+                    height: 160,
+                    width: double.infinity,
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(4),
+                      border: Border.all(
+                        color: const Color(0xFF8B3A3A),
+                        width: 1,
+                      ),
+                    ),
+                    clipBehavior: Clip.antiAlias,
+                    child: _base64Image2 != null
+                        ? Image.memory(
+                            base64Decode(_base64Image2!),
+                            fit: BoxFit.cover,
+                          )
+                        : const Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Icon(
+                                Icons.schedule,
+                                size: 40,
+                                color: Color(0xFF8B3A3A),
+                              ),
+                              SizedBox(height: 12),
+
+                              Text(
+                                "TIMESTAMPED EXPIRY DATE",
+                                style: TextStyle(
+                                  color: Color(0xFF8B3A3A),
+                                  fontWeight: FontWeight.bold,
+                                  letterSpacing: 1.2,
+                                ),
+                              ),
+                              Text(
+                                'Make sure the photo is clear',
+                                style: TextStyle(color: Color(0xFF8B3A3A)),
+                              ),
+                            ],
+                          ),
+                  ),
+                ),
+                const SizedBox(height: 32),
                 Row(
                   children: [
                     Expanded(
@@ -391,6 +455,17 @@ class _PostModalState extends State<PostModal> {
                             );
                             return;
                           }
+                          if (_base64Image2 == null) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text(
+                                  "Please add TIMESTAMPED Expiry date",
+                                ),
+                              ),
+                            );
+                            return;
+                          }
+
                           if (_formKey.currentState!.validate()) {
                             _formKey.currentState!.save();
                             final currentUser = context
@@ -442,6 +517,7 @@ class _PostModalState extends State<PostModal> {
                                   ? DateTime.now()
                                   : widget.item!.createdAt,
                               imageUrl: _base64Image,
+                              imageUrl2: _base64Image2,
                               latitude: currentLat,
                               longitude: currentLng,
                               geo: currentGeo,
