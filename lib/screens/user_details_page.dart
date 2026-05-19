@@ -7,6 +7,7 @@ import '../providers/auth_provider.dart';
 import 'signin_page.dart';
 import 'feed_page.dart';
 import 'verification_page.dart';
+import 'package:geocoding/geocoding.dart';
 
 class UserDetailsPage extends StatefulWidget {
   final User? user;
@@ -33,6 +34,8 @@ class UserDetailsPageState extends State<UserDetailsPage> {
 
   bool isVerified = false;
 
+  String? addressName;
+
   final List<String> _availableTags = ['Vegan', 'Home-Cooked', 'Raw Ingredients', 'Halal', 'Snack', 'Other'];
 
   @override
@@ -54,6 +57,7 @@ class UserDetailsPageState extends State<UserDetailsPage> {
         latitude = data['latitude'];
         longitude = data['longitude'];
         isVerified = data['isVerified'] ?? false;
+        addressName = data['addressName'];
       });
     }
   }
@@ -97,17 +101,22 @@ Future<void> _getLocation() async {
         timeLimit: const Duration(seconds: 15),
       );
 
+      List<Placemark> placemarks = await placemarkFromCoordinates(position.latitude, position.longitude);
+      Placemark place = placemarks[0];
+      String formattedAddress = "${place.locality}, ${place.administrativeArea}";
+
       if (mounted) {
         setState(() {
           latitude = position.latitude;
           longitude = position.longitude;
+          addressName = formattedAddress;
           hasChanges = true;
           isLocating = false;
         });
       }
 
       messenger.showSnackBar(
-        const SnackBar(content: Text("Location captured successfully! Don't forget to Save.")),
+        SnackBar(content: Text("Location set to: $formattedAddress")),
       );
 
     } catch (e) {
@@ -317,6 +326,7 @@ Future<void> _getLocation() async {
                             "discoveryRadius": discoveryRadius,
                             "latitude": latitude,
                             "longitude": longitude,
+                            "addressName": addressName
                           };
 
                           await FirebaseFirestore.instance

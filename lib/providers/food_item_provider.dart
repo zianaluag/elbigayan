@@ -9,9 +9,9 @@ class FoodItemProvider with ChangeNotifier {
 
   Stream<List<DocumentSnapshot>>? get foodItemStream => _foodItemsStream;
 
-  void fetchLocalFoodItems(double? lat, double? lng, double radius, String category) {
+  void fetchLocalFoodItems(double? lat, double? lng, double radius, String category, List<String> userTags) {
     if (lat != null && lng != null) {
-      _foodItemsStream = firebaseService.getLocalFoodItems(lat, lng, radius, category)
+      _foodItemsStream = firebaseService.getLocalFoodItems(lat, lng, radius, category, userTags)
           .map((docs) => docs.cast<DocumentSnapshot>());
     } else {
       _foodItemsStream = firebaseService.getFilteredFoodItems(category)

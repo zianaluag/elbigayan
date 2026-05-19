@@ -20,6 +20,7 @@ class FoodItem {
   double? latitude;
   double? longitude;
   Map<String, dynamic>? geo;
+  String? address;
 
   FoodItem({
     this.id,
@@ -40,6 +41,7 @@ class FoodItem {
     this.latitude,
     this.longitude,
     this.geo,
+    this.address,
   });
 
   factory FoodItem.fromJson(Map<String, dynamic> json) {
@@ -66,6 +68,7 @@ class FoodItem {
       latitude: json['latitude']?.toDouble(),
       longitude: json['longitude']?.toDouble(),
       geo: json['geo'] as Map<String, dynamic>?,
+      address: json['address'],
     );
   }
 
@@ -95,6 +98,7 @@ class FoodItem {
       'latitude': latitude,
       'longitude': longitude,
       'geo': geo,
+      'address': address,
     };
   }
 }

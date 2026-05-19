@@ -19,6 +19,7 @@ class FeedPage extends StatefulWidget {
 }
 
 class _FeedPageState extends State<FeedPage> {
+  int _currentIndex = 0;
   String _selectedFilter = 'All';
   List<String> _myDietaryTags = [];
   double _discoveryRadius = 10.0;
@@ -26,6 +27,7 @@ class _FeedPageState extends State<FeedPage> {
   double? _myLng;
   final List<String> _categories = [
     'All',
+    'For You',
     'Vegan',
     'Home-Cooked',
     'Raw Ingredients',
@@ -49,10 +51,12 @@ class _FeedPageState extends State<FeedPage> {
     if (doc.exists && doc.data() != null) {
       final data = doc.data() as Map<String, dynamic>;
       setState(() {
-        if (data.containsKey('dietaryTags'))
+        if (data.containsKey('dietaryTags')) {
           _myDietaryTags = List<String>.from(data['dietaryTags']);
-        if (data.containsKey('discoveryRadius'))
+        }
+        if (data.containsKey('discoveryRadius')) {
           _discoveryRadius = (data['discoveryRadius']).toDouble();
+        }
         if (data.containsKey('latitude')) _myLat = data['latitude'];
         if (data.containsKey('longitude')) _myLng = data['longitude'];
         _isUserVerified = data['isVerified'] ?? false;
@@ -64,6 +68,7 @@ class _FeedPageState extends State<FeedPage> {
           _myLng,
           _discoveryRadius,
           _selectedFilter,
+          _myDietaryTags,
         );
       }
     }
@@ -118,19 +123,35 @@ class _FeedPageState extends State<FeedPage> {
     );
   }
 
+  void _confirmDelete(String itemId) {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text("Delete Post?", style: TextStyle(fontWeight: FontWeight.bold)),
+        content: const Text("Are you sure you want to permanently delete this post? This cannot be undone."),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text("Cancel", style: TextStyle(color: Colors.grey)),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Colors.red,
+              foregroundColor: Colors.white,
+            ),
+            onPressed: () {
+              context.read<FoodItemProvider>().deleteFoodItem(itemId);
+              Navigator.pop(context);
+            },
+            child: const Text("Delete"),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildFeed(List<DocumentSnapshot> docs, bool isMyPostsTab) {
     List<DocumentSnapshot> sortedDocs = List.from(docs);
-
-    // Sort by Dietary Match
-    sortedDocs.sort((a, b) {
-      Map<String, dynamic> dataA = a.data() as Map<String, dynamic>;
-      Map<String, dynamic> dataB = b.data() as Map<String, dynamic>;
-      bool matchesA = _myDietaryTags.contains(dataA['category'] ?? '');
-      bool matchesB = _myDietaryTags.contains(dataB['category'] ?? '');
-      if (matchesA && !matchesB) return -1;
-      if (!matchesA && matchesB) return 1;
-      return 0;
-    });
 
     return ListView.builder(
       padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 10),
@@ -163,14 +184,14 @@ class _FeedPageState extends State<FeedPage> {
           margin: const EdgeInsets.only(bottom: 15),
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
-            color: const Color(0xFFF2F2F2),
+            color: Theme.of(context).cardColor,
             borderRadius: BorderRadius.circular(15),
             border: isDietMatch
                 ? Border.all(color: Colors.red, width: 2)
                 : null,
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withValues(alpha: 0.2),
+                color: Colors.black.withOpacity(0.2),
                 blurRadius: 5,
                 offset: const Offset(0, 2),
               ),
@@ -197,7 +218,7 @@ class _FeedPageState extends State<FeedPage> {
                             base64Decode(foodItem.imageUrl!),
                             fit: BoxFit.cover,
                             errorBuilder: (c, e, s) =>
-                                const Icon(Icons.broken_image),
+                                const Icon(Icons.broken_image, color: Colors.grey),
                           )
                         : const Icon(Icons.fastfood, color: Colors.grey),
                   ),
@@ -209,23 +230,40 @@ class _FeedPageState extends State<FeedPage> {
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Text(
-                              "${foodItem.userName} | ${_getTimeAgo(foodItem.createdAt)} | ${foodItem.interestedUsers.length} INT | Expires in ${_getExpiryDate(foodItem.expirationDate)}",
-                              style: const TextStyle(
-                                fontSize: 9,
-                                fontWeight: FontWeight.bold,
-                                color: Colors.grey,
-                              ),
-                            ),
-                            if (distanceString.isNotEmpty)
-                              Text(
-                                distanceString,
+                            Expanded(
+                              child: Text(
+                                "${foodItem.userName} | ${_getTimeAgo(foodItem.createdAt)} | Expires in ${_getExpiryDate(foodItem.expirationDate)}",
                                 style: const TextStyle(
                                   fontSize: 9,
                                   fontWeight: FontWeight.bold,
-                                  color: Colors.blue,
+                                  color: Colors.grey,
                                 ),
+                                overflow: TextOverflow.ellipsis,
                               ),
+                            ),
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.end,
+                              children: [
+                                if (foodItem.address != null)
+                                  Text(
+                                    foodItem.address!,
+                                    style: TextStyle(
+                                      fontSize: 10,
+                                      fontWeight: FontWeight.bold,
+                                      color: Theme.of(context).colorScheme.onSurface,
+                                    ),
+                                  ),
+                                if (distanceString.isNotEmpty)
+                                  Text(
+                                    distanceString,
+                                    style: const TextStyle(
+                                      fontSize: 9,
+                                      fontWeight: FontWeight.bold,
+                                      color: Colors.blue,
+                                    ),
+                                  ),
+                              ],
+                            ),
                           ],
                         ),
                         const SizedBox(height: 4),
@@ -302,73 +340,20 @@ class _FeedPageState extends State<FeedPage> {
                         const SizedBox(height: 2),
                         Text(
                           foodItem.description,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 11,
-                            color: Colors.black87,
+                            color: Theme.of(context).colorScheme.onSurface.withOpacity(0.8),
                           ),
                         ),
                         const SizedBox(height: 10),
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            if (foodItem.userId != widget.user.uid &&
-                                foodItem.status == 'Available')
-                              ElevatedButton(
-                                onPressed: _isUserVerified
-                                    ? () => _confirmInterest(
-                                        foodItem,
-                                        isInterested,
-                                      )
-                                    : null,
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: _isUserVerified
-                                      ? (isInterested
-                                            ? Colors.red
-                                            : const Color(0xFF8B3A3A))
-                                      : Colors.grey,
-                                  foregroundColor: Colors.white,
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 16,
-                                  ),
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(8),
-                                  ),
-                                ),
-                                child: Text(
-                                  isInterested ? "UNINTERESTED" : "INTERESTED",
-                                  style: const TextStyle(
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
-                              )
-                            else if (foodItem.status == 'Reserved' &&
-                                foodItem.userId != widget.user.uid)
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 10,
-                                  vertical: 5,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: Colors.orange[100],
-                                  borderRadius: BorderRadius.circular(5),
-                                ),
-                                child: const Text(
-                                  "RESERVED",
-                                  style: TextStyle(
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.bold,
-                                    color: Colors.orange,
-                                  ),
-                                ),
-                              )
-                            else
-                              const SizedBox.shrink(),
                             if (isMyPostsTab)
                               Row(
                                 children: [
                                   IconButton(
-                                    icon: const Icon(Icons.edit, size: 20),
+                                    icon: const Icon(Icons.edit, size: 20, color: Colors.blue),
                                     onPressed: () => showDialog(
                                       context: context,
                                       builder: (context) => PostModal(
@@ -378,17 +363,45 @@ class _FeedPageState extends State<FeedPage> {
                                     ),
                                   ),
                                   IconButton(
-                                    icon: const Icon(
-                                      Icons.delete,
-                                      size: 20,
-                                      color: Colors.red,
-                                    ),
-                                    onPressed: () => context
-                                        .read<FoodItemProvider>()
-                                        .deleteFoodItem(foodItem.id!),
+                                    icon: const Icon(Icons.delete, size: 20, color: Colors.red),
+                                    onPressed: () => _confirmDelete(foodItem.id!), 
                                   ),
                                 ],
-                              ),
+                              )
+                            else
+                              const SizedBox.shrink(),
+                            if (foodItem.userId != widget.user.uid && foodItem.status == 'Available')
+                              ElevatedButton(
+                                onPressed: _isUserVerified
+                                    ? () => _confirmInterest(foodItem, isInterested)
+                                    : null,
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: _isUserVerified
+                                      ? (isInterested ? Colors.red : const Color(0xFF8B3A3A))
+                                      : Colors.grey,
+                                  foregroundColor: Colors.white,
+                                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                                ),
+                                child: Text(
+                                  isInterested ? "UNINTERESTED" : "INTERESTED",
+                                  style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold),
+                                ),
+                              )
+                            else if (foodItem.status == 'Reserved' && foodItem.userId != widget.user.uid)
+                              Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                                decoration: BoxDecoration(
+                                  color: Colors.orange[100],
+                                  borderRadius: BorderRadius.circular(5),
+                                ),
+                                child: const Text(
+                                  "RESERVED",
+                                  style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Colors.orange),
+                                ),
+                              )
+                            else
+                              const SizedBox.shrink(),
                           ],
                         ),
                       ],
@@ -467,211 +480,205 @@ class _FeedPageState extends State<FeedPage> {
         .watch<FoodItemProvider>()
         .foodItemStream;
 
-    return DefaultTabController(
-      length: 3,
-      child: Scaffold(
-        backgroundColor: Colors.white,
-        appBar: AppBar(
-          backgroundColor: const Color(0xFF8B3A3A),
-          elevation: 0,
-          toolbarHeight: 80,
-          leading: Builder(
-            builder: (context) => IconButton(
-              icon: const Icon(Icons.menu, color: Colors.white),
-              onPressed: () => Scaffold.of(context).openDrawer(),
-            ),
-          ),
-          title: Row(
-            children: [
-              Container(
-                height: 50,
-                width: 50,
-                decoration: const BoxDecoration(
-                  color: Colors.white,
-                  shape: BoxShape.circle,
-                ),
-                clipBehavior: Clip.hardEdge,
-                child: Image.asset(
-                  'lib/assets/elbigayan_logo.png',
-                  fit: BoxFit.cover,
-                  errorBuilder: (context, error, stackTrace) =>
-                      const Icon(Icons.restaurant, color: Color(0xFF8B3A3A)),
-                ),
-              ),
-            ],
-          ),
-          bottom: const TabBar(
-            indicatorColor: Colors.white,
-            labelColor: Colors.white,
-            unselectedLabelColor: Colors.white70,
-            tabs: [
-              Tab(text: "Community"),
-              Tab(text: "My Posts"),
-              Tab(text: "Interested"),
-            ],
+    return Scaffold(
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+      appBar: AppBar(
+        backgroundColor: const Color(0xFF8B3A3A),
+        elevation: 0,
+        toolbarHeight: 80,
+        leading: Builder(
+          builder: (context) => IconButton(
+            icon: const Icon(Icons.menu, color: Colors.white),
+            onPressed: () => Scaffold.of(context).openDrawer(),
           ),
         ),
-        drawer: DrawerWidget(user: widget.user),
-        body: Column(
+        title: Row(
           children: [
-            if (!_isUserVerified)
-              Container(
-                width: double.infinity,
-                color: const Color(0xFF8B3A3A),
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 15,
-                  vertical: 10,
-                ),
-                child: Row(
-                  children: [
-                    const Icon(
-                      Icons.info_outline,
-                      color: Colors.white,
-                      size: 18,
-                    ),
-                    const SizedBox(width: 8),
-                    const Expanded(
-                      child: Text(
-                        "Get verified to post and request items",
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 12,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ),
-                    ElevatedButton(
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.white,
-                        foregroundColor: const Color(0xFF8B3A3A),
-                        padding: const EdgeInsets.symmetric(horizontal: 10),
-                        minimumSize: const Size(0, 30),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(5),
-                        ),
-                      ),
-                      onPressed: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => const VerificationPage(),
-                          ),
-                        ).then((_) => _loadUserProfileData());
-                      },
-                      child: const Text(
-                        "Verify",
-                        style: TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
+            Container(
+              height: 50,
+              width: 50,
+              decoration: const BoxDecoration(
+                color: Colors.white,
+                shape: BoxShape.circle,
               ),
-
-            Padding(
-              padding: const EdgeInsets.all(10),
-              child: Align(
-                alignment: Alignment.centerRight,
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFF8B3A3A),
-                    borderRadius: BorderRadius.circular(5),
-                  ),
-                  child: DropdownButtonHideUnderline(
-                    child: DropdownButton<String>(
-                      value: _selectedFilter,
-                      icon: const Icon(
-                        Icons.arrow_drop_down,
-                        color: Colors.white,
-                      ),
-                      dropdownColor: const Color(0xFF8B3A3A),
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontWeight: FontWeight.bold,
-                        fontSize: 12,
-                      ),
-                      items: _categories
-                          .map(
-                            (c) => DropdownMenuItem(value: c, child: Text(c)),
-                          )
-                          .toList(),
-                      onChanged: (val) {
-                        setState(() => _selectedFilter = val!);
-                        context.read<FoodItemProvider>().fetchLocalFoodItems(
-                          _myLat,
-                          _myLng,
-                          _discoveryRadius,
-                          _selectedFilter,
-                        );
-                      },
-                    ),
-                  ),
-                ),
-              ),
-            ),
-            Expanded(
-              child: StreamBuilder<List<DocumentSnapshot>>(
-                stream: foodItemsStream,
-                builder: (context, snapshot) {
-                  if (snapshot.hasError)
-                    return Center(child: Text("Error: ${snapshot.error}"));
-                  if (snapshot.connectionState == ConnectionState.waiting)
-                    return const Center(child: CircularProgressIndicator());
-                  if (!snapshot.hasData || snapshot.data!.isEmpty)
-                    return const Center(
-                      child: Text("No Items Found in Your Area"),
-                    );
-
-                  var allDocs = snapshot.data!;
-                  var community = allDocs
-                      .where(
-                        (d) =>
-                            (d.data() as Map<String, dynamic>)['userId'] !=
-                            widget.user.uid,
-                      )
-                      .toList();
-                  var mine = allDocs
-                      .where(
-                        (d) =>
-                            (d.data() as Map<String, dynamic>)['userId'] ==
-                            widget.user.uid,
-                      )
-                      .toList();
-                  var interested = allDocs.where((d) {
-                    var data = d.data() as Map<String, dynamic>;
-                    return (List<String>.from(
-                      data['interestedUsers'] ?? [],
-                    )).contains(widget.user.uid);
-                  }).toList();
-
-                  return TabBarView(
-                    children: [
-                      _buildFeed(community, false),
-                      _buildFeed(mine, true),
-                      _buildFeed(interested, false),
-                    ],
-                  );
-                },
+              clipBehavior: Clip.hardEdge,
+              child: Image.asset(
+                'lib/assets/elbigayan_logo.png',
+                fit: BoxFit.cover,
+                errorBuilder: (context, error, stackTrace) =>
+                    const Icon(Icons.restaurant, color: Color(0xFF8B3A3A)),
               ),
             ),
           ],
         ),
-        floatingActionButton: FloatingActionButton(
-          onPressed: _isUserVerified
-              ? () => showDialog(
-                  context: context,
-                  builder: (context) => const PostModal(type: 'Add'),
-                )
-              : null,
-          backgroundColor: _isUserVerified
-              ? const Color(0xFF8B3A3A)
-              : Colors.grey,
-          foregroundColor: Colors.white,
-          child: const Icon(Icons.add),
-        ),
+      ),
+      drawer: DrawerWidget(user: widget.user),
+      body: Column(
+        children: [
+          if (!_isUserVerified)
+            Container(
+              width: double.infinity,
+              color: const Color(0xFF8B3A3A),
+              padding: const EdgeInsets.symmetric(
+                horizontal: 15,
+                vertical: 10,
+              ),
+              child: Row(
+                children: [
+                  const Icon(
+                    Icons.info_outline,
+                    color: Colors.white,
+                    size: 18,
+                  ),
+                  const SizedBox(width: 8),
+                  const Expanded(
+                    child: Text(
+                      "Get verified to post and request items",
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 12,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                  ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.white,
+                      foregroundColor: const Color(0xFF8B3A3A),
+                      padding: const EdgeInsets.symmetric(horizontal: 10),
+                      minimumSize: const Size(0, 30),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(5),
+                      ),
+                    ),
+                    onPressed: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => const VerificationPage(),
+                        ),
+                      ).then((_) => _loadUserProfileData());
+                    },
+                    child: const Text(
+                      "Verify",
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+
+          Padding(
+            padding: const EdgeInsets.all(10),
+            child: Align(
+              alignment: Alignment.centerRight,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF8B3A3A),
+                  borderRadius: BorderRadius.circular(5),
+                ),
+                child: DropdownButtonHideUnderline(
+                  child: DropdownButton<String>(
+                    value: _selectedFilter,
+                    icon: const Icon(
+                      Icons.arrow_drop_down,
+                      color: Colors.white,
+                    ),
+                    dropdownColor: const Color(0xFF8B3A3A),
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 12,
+                    ),
+                    items: _categories
+                        .map(
+                          (c) => DropdownMenuItem(value: c, child: Text(c)),
+                        )
+                        .toList(),
+                    onChanged: (val) {
+                      setState(() => _selectedFilter = val!);
+                      context.read<FoodItemProvider>().fetchLocalFoodItems(
+                        _myLat,
+                        _myLng,
+                        _discoveryRadius,
+                        _selectedFilter,
+                        _myDietaryTags,
+                      );
+                    },
+                  ),
+                ),
+              ),
+            ),
+          ),
+          Expanded(
+            child: StreamBuilder<List<DocumentSnapshot>>(
+              stream: foodItemsStream,
+              builder: (context, snapshot) {
+                if (snapshot.hasError) return Center(child: Text("Error: ${snapshot.error}"));
+                if (snapshot.connectionState == ConnectionState.waiting) return const Center(child: CircularProgressIndicator());
+                if (!snapshot.hasData || snapshot.data!.isEmpty) {
+                  return const Center(child: Text("No Items Found in Your Area"));
+                }
+
+                var allDocs = snapshot.data!;
+                var community = allDocs
+                    .where(
+                      (d) =>
+                          (d.data() as Map<String, dynamic>)['userId'] !=
+                          widget.user.uid,
+                    )
+                    .toList();
+                var mine = allDocs
+                    .where(
+                      (d) =>
+                          (d.data() as Map<String, dynamic>)['userId'] ==
+                          widget.user.uid,
+                    )
+                    .toList();
+                var interested = allDocs.where((d) {
+                  var data = d.data() as Map<String, dynamic>;
+                  return (List<String>.from(
+                    data['interestedUsers'] ?? [],
+                  )).contains(widget.user.uid);
+                }).toList();
+
+                if (_currentIndex == 0) return _buildFeed(community, false);
+                if (_currentIndex == 1) return _buildFeed(mine, true);
+                return _buildFeed(interested, false);
+              },
+            ),
+          ),
+        ],
+      ),
+      floatingActionButton: FloatingActionButton(
+        onPressed: _isUserVerified
+            ? () => showDialog(
+                context: context,
+                builder: (context) => const PostModal(type: 'Add'),
+              )
+            : null,
+        backgroundColor: _isUserVerified
+            ? const Color(0xFF8B3A3A)
+            : Colors.grey,
+        foregroundColor: Colors.white,
+        child: const Icon(Icons.add),
+      ),
+      bottomNavigationBar: BottomNavigationBar(
+        currentIndex: _currentIndex,
+        onTap: (index) {
+          setState(() {
+            _currentIndex = index;
+          });
+        },
+        items: const [
+          BottomNavigationBarItem(icon: Icon(Icons.people), label: "Community"),
+          BottomNavigationBarItem(icon: Icon(Icons.list_alt), label: "My Posts"),
+          BottomNavigationBarItem(icon: Icon(Icons.handshake), label: "Interested"),
+        ],
       ),
     );
   }

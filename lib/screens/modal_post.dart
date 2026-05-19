@@ -9,6 +9,7 @@ import 'package:intl/intl.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:geoflutterfire_plus/geoflutterfire_plus.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:geocoding/geocoding.dart';
 
 class PostModal extends StatefulWidget {
   final String type;
@@ -474,6 +475,7 @@ class _PostModalState extends State<PostModal> {
                             double? currentLat;
                             double? currentLng;
                             Map<String, dynamic>? currentGeo;
+                            String? currentAddress;
                             try {
                               bool serviceEnabled =
                                   await Geolocator.isLocationServiceEnabled();
@@ -497,9 +499,24 @@ class _PostModalState extends State<PostModal> {
                                     GeoPoint(currentLat, currentLng),
                                   );
                                   currentGeo = firePoint.data;
+
+                                  List<Placemark> placemarks =
+                                      await placemarkFromCoordinates(
+                                        currentLat,
+                                        currentLng,
+                                      );
+                                  if (placemarks.isNotEmpty) {
+                                    Placemark place = placemarks[0];
+                                    currentAddress =
+                                        "${place.locality}, ${place.administrativeArea}";
+                                  } else {
+                                    currentAddress = "Unknown Location";
+                                  }
                                 }
                               }
-                            } catch (e) {}
+                            } catch (e) {
+                              debugPrint("Location fetch failed: $e");
+                            }
 
                             if (!context.mounted) return;
 
@@ -521,6 +538,7 @@ class _PostModalState extends State<PostModal> {
                               latitude: currentLat,
                               longitude: currentLng,
                               geo: currentGeo,
+                              address: currentAddress,
                             );
 
                             if (widget.type == 'Add') {

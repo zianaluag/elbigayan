@@ -20,15 +20,29 @@ class FirebaseFoodItemApi {
         .snapshots();
   }
 
-  Stream<List<DocumentSnapshot<Map<String, dynamic>>>> getLocalFoodItems(double lat, double lng, double radiusInKm, String category) {
+  Stream<List<DocumentSnapshot<Map<String, dynamic>>>> getLocalFoodItems(
+    double lat,
+    double lng,
+    double radiusInKm,
+    String categoryFilter,
+    List<String> userTags,
+  ) {
     final center = GeoFirePoint(GeoPoint(lat, lng));
-    
+
     return GeoCollectionReference(db.collection('food_items')).subscribeWithin(
       center: center,
       radiusInKm: radiusInKm,
       field: 'geo',
-      geopointFrom: (data) => (data['geo'] as Map<String, dynamic>)['geopoint'] as GeoPoint,
-      queryBuilder: category == 'All' ? null : (query) => query.where('category', isEqualTo: category),
+      geopointFrom: (data) =>
+          (data['geo'] as Map<String, dynamic>)['geopoint'] as GeoPoint,
+      queryBuilder: (query) {
+        if (categoryFilter == 'For You' && userTags.isNotEmpty) {
+          return query.where('category', whereIn: userTags);
+        } else if (categoryFilter != 'All' && categoryFilter != 'For You') {
+          return query.where('category', isEqualTo: categoryFilter);
+        }
+        return query;
+      },
       strictMode: true,
     );
   }
@@ -84,7 +98,11 @@ class FirebaseFoodItemApi {
     }
   }
 
-  Future<String> reserveFoodItem(String id, String receiverId, String receiverName) async {
+  Future<String> reserveFoodItem(
+    String id,
+    String receiverId,
+    String receiverName,
+  ) async {
     try {
       await db.collection("food_items").doc(id).update({
         'status': 'Reserved',
