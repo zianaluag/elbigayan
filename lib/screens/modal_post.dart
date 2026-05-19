@@ -289,8 +289,11 @@ class _PostModalState extends State<PostModal> {
                         controller: _quantityController,
                         keyboardType: TextInputType.text,
                         decoration: _customInputDecoration('QTY'),
-                        validator: (v) =>
-                            v == null || v.trim().isEmpty ? 'Required' : null,
+                        validator: (v) => v == null || v.trim().isEmpty
+                            ? 'Required'
+                            : int.tryParse(v.trim()) == null
+                            ? 'Invalid'
+                            : null,
                       ),
                     ),
                     const SizedBox(width: 16),
