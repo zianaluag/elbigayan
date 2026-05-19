@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:fluttertoast/fluttertoast.dart';
 import 'package:provider/provider.dart';
 import 'package:image_picker/image_picker.dart';
 import '../models/food_item_model.dart';
@@ -452,21 +453,28 @@ class _PostModalState extends State<PostModal> {
                       child: ElevatedButton(
                         onPressed: () async {
                           if (_selectedDate == null) {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
-                                content: Text("Please pick an expiry date"),
-                              ),
+                            Fluttertoast.showToast(
+                              msg: "Please pick an expiry date",
                             );
+                            // ScaffoldMessenger.of(context).showSnackBar(
+                            //   const SnackBar(
+                            //     content: Text("Please pick an expiry date"),
+                            //   ),
+                            // );
                             return;
                           }
                           if (_base64Image2 == null) {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
-                                content: Text(
-                                  "Please add TIMESTAMPED Expiry date",
-                                ),
-                              ),
+                            Fluttertoast.showToast(
+                              msg: "Please add TIMESTAMPED expiry date photo",
                             );
+                            // ScaffoldMessenger.of(context).showSnackBar(
+
+                            //   const SnackBar(
+                            //     content: Text(
+                            //       "Please add TIMESTAMPED Expiry date",
+                            //     ),
+                            //   ),
+                            // );
                             return;
                           }
 

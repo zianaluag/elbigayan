@@ -43,6 +43,7 @@ dependencies:
   geolocator: ^11.0.0
   geoflutterfire_plus: ^0.0.34
   geocoding: ^4.0.0
+  fluttertoast: ^9.0.0
 
 dev_dependencies:
   flutter_test:
