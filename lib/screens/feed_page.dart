@@ -26,6 +26,7 @@ class _FeedPageState extends State<FeedPage> {
   double? _myLng;
   final List<String> _categories = [
     'All',
+    'For You',
     'Vegan',
     'Home-Cooked',
     'Raw Ingredients',
@@ -64,6 +65,7 @@ class _FeedPageState extends State<FeedPage> {
           _myLng,
           _discoveryRadius,
           _selectedFilter,
+          _myDietaryTags,
         );
       }
     }
@@ -120,17 +122,6 @@ class _FeedPageState extends State<FeedPage> {
 
   Widget _buildFeed(List<DocumentSnapshot> docs, bool isMyPostsTab) {
     List<DocumentSnapshot> sortedDocs = List.from(docs);
-
-    // Sort by Dietary Match
-    sortedDocs.sort((a, b) {
-      Map<String, dynamic> dataA = a.data() as Map<String, dynamic>;
-      Map<String, dynamic> dataB = b.data() as Map<String, dynamic>;
-      bool matchesA = _myDietaryTags.contains(dataA['category'] ?? '');
-      bool matchesB = _myDietaryTags.contains(dataB['category'] ?? '');
-      if (matchesA && !matchesB) return -1;
-      if (!matchesA && matchesB) return 1;
-      return 0;
-    });
 
     return ListView.builder(
       padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 10),
@@ -223,18 +214,21 @@ class _FeedPageState extends State<FeedPage> {
                                 if (foodItem.address != null)
                                   Text(
                                     foodItem.address!,
-                                    style: const TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: Color(0xFF2C2C2C)),
+                                    style: const TextStyle(
+                                      fontSize: 10,
+                                      fontWeight: FontWeight.bold,
+                                      color: Color(0xFF2C2C2C),
+                                    ),
                                   ),
                                 if (distanceString.isNotEmpty)
                                   Text(
-                                    
-                                distanceString, 
-                                   
-                                style: const TextStyle(
-                                  fontSize: 9,
-                                  fontWeight: FontWeight.bold,
-                                  color: Colors.blue,
-                                ),
+                                    distanceString,
+
+                                    style: const TextStyle(
+                                      fontSize: 9,
+                                      fontWeight: FontWeight.bold,
+                                      color: Colors.blue,
+                                    ),
                                   ),
                               ],
                             ),
@@ -617,6 +611,7 @@ class _FeedPageState extends State<FeedPage> {
                           _myLng,
                           _discoveryRadius,
                           _selectedFilter,
+                          _myDietaryTags,
                         );
                       },
                     ),
