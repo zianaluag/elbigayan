@@ -9,12 +9,20 @@ class FoodItemProvider with ChangeNotifier {
 
   Stream<List<DocumentSnapshot>>? get foodItemStream => _foodItemsStream;
 
-  void fetchLocalFoodItems(double? lat, double? lng, double radius, String category, List<String> userTags) {
+  void fetchLocalFoodItems(
+    double? lat,
+    double? lng,
+    double radius,
+    String category,
+    List<String> userTags,
+  ) {
     if (lat != null && lng != null) {
-      _foodItemsStream = firebaseService.getLocalFoodItems(lat, lng, radius, category, userTags)
+      _foodItemsStream = firebaseService
+          .getLocalFoodItems(lat, lng, radius, category, userTags)
           .map((docs) => docs.cast<DocumentSnapshot>());
     } else {
-      _foodItemsStream = firebaseService.getFilteredFoodItems(category)
+      _foodItemsStream = firebaseService
+          .getFilteredFoodItems(category)
           .map((snapshot) => snapshot.docs);
     }
     notifyListeners();
@@ -40,14 +48,26 @@ class FoodItemProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> toggleInterest(String id, String userId, bool isInterested) async {
+  Future<void> toggleInterest(
+    String id,
+    String userId,
+    bool isInterested,
+  ) async {
     await firebaseService.toggleInterest(id, userId, isInterested);
     notifyListeners();
   }
 
-  Future<void> reserveFoodItem(String id, String receiverId, String receiverName) async {
+  Future<void> reserveFoodItem(
+    String id,
+    String receiverId,
+    String receiverName,
+  ) async {
     await firebaseService.reserveFoodItem(id, receiverId, receiverName);
     notifyListeners();
   }
 
+  Future<void> completeStatus(String id) async {
+    await firebaseService.completeStatus(id);
+    notifyListeners();
+  }
 }

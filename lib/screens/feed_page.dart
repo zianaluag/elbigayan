@@ -9,6 +9,8 @@ import 'drawer.dart';
 import 'dart:convert';
 import 'package:geolocator/geolocator.dart';
 import 'verification_page.dart';
+import 'package:qr_flutter/qr_flutter.dart';
+import 'package:mobile_scanner/mobile_scanner.dart';
 
 class FeedPage extends StatefulWidget {
   final User user;
@@ -127,8 +129,13 @@ class _FeedPageState extends State<FeedPage> {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text("Delete Post?", style: TextStyle(fontWeight: FontWeight.bold)),
-        content: const Text("Are you sure you want to permanently delete this post? This cannot be undone."),
+        title: const Text(
+          "Delete Post?",
+          style: TextStyle(fontWeight: FontWeight.bold),
+        ),
+        content: const Text(
+          "Are you sure you want to permanently delete this post? This cannot be undone.",
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
@@ -217,8 +224,10 @@ class _FeedPageState extends State<FeedPage> {
                         ? Image.memory(
                             base64Decode(foodItem.imageUrl!),
                             fit: BoxFit.cover,
-                            errorBuilder: (c, e, s) =>
-                                const Icon(Icons.broken_image, color: Colors.grey),
+                            errorBuilder: (c, e, s) => const Icon(
+                              Icons.broken_image,
+                              color: Colors.grey,
+                            ),
                           )
                         : const Icon(Icons.fastfood, color: Colors.grey),
                   ),
@@ -250,7 +259,9 @@ class _FeedPageState extends State<FeedPage> {
                                     style: TextStyle(
                                       fontSize: 10,
                                       fontWeight: FontWeight.bold,
-                                      color: Theme.of(context).colorScheme.onSurface,
+                                      color: Theme.of(
+                                        context,
+                                      ).colorScheme.onSurface,
                                     ),
                                   ),
                                 if (distanceString.isNotEmpty)
@@ -342,7 +353,9 @@ class _FeedPageState extends State<FeedPage> {
                           foodItem.description,
                           style: TextStyle(
                             fontSize: 11,
-                            color: Theme.of(context).colorScheme.onSurface.withOpacity(0.8),
+                            color: Theme.of(
+                              context,
+                            ).colorScheme.onSurface.withOpacity(0.8),
                           ),
                         ),
                         const SizedBox(height: 10),
@@ -353,7 +366,11 @@ class _FeedPageState extends State<FeedPage> {
                               Row(
                                 children: [
                                   IconButton(
-                                    icon: const Icon(Icons.edit, size: 20, color: Colors.blue),
+                                    icon: const Icon(
+                                      Icons.edit,
+                                      size: 20,
+                                      color: Colors.blue,
+                                    ),
                                     onPressed: () => showDialog(
                                       context: context,
                                       builder: (context) => PostModal(
@@ -363,41 +380,112 @@ class _FeedPageState extends State<FeedPage> {
                                     ),
                                   ),
                                   IconButton(
-                                    icon: const Icon(Icons.delete, size: 20, color: Colors.red),
-                                    onPressed: () => _confirmDelete(foodItem.id!), 
+                                    icon: const Icon(
+                                      Icons.delete,
+                                      size: 20,
+                                      color: Colors.red,
+                                    ),
+                                    onPressed: () =>
+                                        _confirmDelete(foodItem.id!),
                                   ),
+                                  SizedBox(width: 10),
+                                  if (foodItem.status == "Reserved") ...[
+                                    Text(
+                                      "Generate QR",
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        color: Colors.lightBlueAccent,
+                                      ),
+                                    ),
+                                    IconButton(
+                                      icon: const Icon(
+                                        Icons.qr_code,
+                                        size: 20,
+                                        color: Colors.lightBlueAccent,
+                                      ),
+                                      onPressed: () {
+                                        Navigator.push(
+                                          context,
+                                          MaterialPageRoute(
+                                            builder: (_) =>
+                                                QrPage(foodItem: foodItem),
+                                          ),
+                                        );
+                                      },
+                                    ),
+                                  ],
                                 ],
                               )
                             else
                               const SizedBox.shrink(),
-                            if (foodItem.userId != widget.user.uid && foodItem.status == 'Available')
+                            if (foodItem.userId != widget.user.uid &&
+                                foodItem.status == 'Available')
                               ElevatedButton(
                                 onPressed: _isUserVerified
-                                    ? () => _confirmInterest(foodItem, isInterested)
+                                    ? () => _confirmInterest(
+                                        foodItem,
+                                        isInterested,
+                                      )
                                     : null,
                                 style: ElevatedButton.styleFrom(
                                   backgroundColor: _isUserVerified
-                                      ? (isInterested ? Colors.red : const Color(0xFF8B3A3A))
+                                      ? (isInterested
+                                            ? Colors.red
+                                            : const Color(0xFF8B3A3A))
                                       : Colors.grey,
                                   foregroundColor: Colors.white,
-                                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 16,
+                                  ),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(8),
+                                  ),
                                 ),
                                 child: Text(
                                   isInterested ? "UNINTERESTED" : "INTERESTED",
-                                  style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold),
+                                  style: const TextStyle(
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.bold,
+                                  ),
                                 ),
                               )
-                            else if (foodItem.status == 'Reserved' && foodItem.userId != widget.user.uid)
+                            else if (foodItem.status == 'Reserved' &&
+                                foodItem.userId != widget.user.uid)
                               Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 10,
+                                  vertical: 5,
+                                ),
                                 decoration: BoxDecoration(
                                   color: Colors.orange[100],
                                   borderRadius: BorderRadius.circular(5),
                                 ),
                                 child: const Text(
                                   "RESERVED",
-                                  style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Colors.orange),
+                                  style: TextStyle(
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.bold,
+                                    color: Colors.orange,
+                                  ),
+                                ),
+                              )
+                            else if (foodItem.status == 'Completed')
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 10,
+                                  vertical: 5,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: const Color.fromARGB(255, 21, 63, 30),
+                                  borderRadius: BorderRadius.circular(5),
+                                ),
+                                child: const Text(
+                                  "COMPLETED",
+                                  style: TextStyle(
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.bold,
+                                    color: Color.fromARGB(255, 255, 255, 255),
+                                  ),
                                 ),
                               )
                             else
@@ -511,6 +599,34 @@ class _FeedPageState extends State<FeedPage> {
             ),
           ],
         ),
+        actions: [
+          Padding(
+            padding: EdgeInsetsGeometry.only(right: 20),
+            child: IconButton(
+              icon: const Icon(
+                Icons.qr_code_scanner,
+                color: Colors.white,
+                size: 50,
+              ),
+              onPressed: () async {
+                final result = await Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const ScannerPage()),
+                );
+
+                if (result != null) {
+                  print("Scanned: $result");
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => ScannedPage(foodItemid: result),
+                    ),
+                  );
+                }
+              },
+            ),
+          ),
+        ],
       ),
       drawer: DrawerWidget(user: widget.user),
       body: Column(
@@ -519,17 +635,10 @@ class _FeedPageState extends State<FeedPage> {
             Container(
               width: double.infinity,
               color: const Color(0xFF8B3A3A),
-              padding: const EdgeInsets.symmetric(
-                horizontal: 15,
-                vertical: 10,
-              ),
+              padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 10),
               child: Row(
                 children: [
-                  const Icon(
-                    Icons.info_outline,
-                    color: Colors.white,
-                    size: 18,
-                  ),
+                  const Icon(Icons.info_outline, color: Colors.white, size: 18),
                   const SizedBox(width: 8),
                   const Expanded(
                     child: Text(
@@ -595,9 +704,7 @@ class _FeedPageState extends State<FeedPage> {
                       fontSize: 12,
                     ),
                     items: _categories
-                        .map(
-                          (c) => DropdownMenuItem(value: c, child: Text(c)),
-                        )
+                        .map((c) => DropdownMenuItem(value: c, child: Text(c)))
                         .toList(),
                     onChanged: (val) {
                       setState(() => _selectedFilter = val!);
@@ -618,10 +725,14 @@ class _FeedPageState extends State<FeedPage> {
             child: StreamBuilder<List<DocumentSnapshot>>(
               stream: foodItemsStream,
               builder: (context, snapshot) {
-                if (snapshot.hasError) return Center(child: Text("Error: ${snapshot.error}"));
-                if (snapshot.connectionState == ConnectionState.waiting) return const Center(child: CircularProgressIndicator());
+                if (snapshot.hasError)
+                  return Center(child: Text("Error: ${snapshot.error}"));
+                if (snapshot.connectionState == ConnectionState.waiting)
+                  return const Center(child: CircularProgressIndicator());
                 if (!snapshot.hasData || snapshot.data!.isEmpty) {
-                  return const Center(child: Text("No Items Found in Your Area"));
+                  return const Center(
+                    child: Text("No Items Found in Your Area"),
+                  );
                 }
 
                 var allDocs = snapshot.data!;
@@ -676,8 +787,14 @@ class _FeedPageState extends State<FeedPage> {
         },
         items: const [
           BottomNavigationBarItem(icon: Icon(Icons.people), label: "Community"),
-          BottomNavigationBarItem(icon: Icon(Icons.list_alt), label: "My Posts"),
-          BottomNavigationBarItem(icon: Icon(Icons.handshake), label: "Interested"),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.list_alt),
+            label: "My Posts",
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.handshake),
+            label: "Interested",
+          ),
         ],
       ),
     );
@@ -732,6 +849,112 @@ class InterestedUserTile extends StatelessWidget {
           ),
         );
       },
+    );
+  }
+}
+
+class QrPage extends StatefulWidget {
+  final FoodItem foodItem;
+
+  const QrPage({super.key, required this.foodItem});
+
+  @override
+  State<QrPage> createState() => _QrPageState();
+}
+
+class _QrPageState extends State<QrPage> {
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text("QR Code")),
+      body: Center(
+        child: QrImageView(
+          data: widget.foodItem.id!,
+          version: QrVersions.auto,
+          size: 200,
+          gapless: false,
+        ),
+      ),
+    );
+  }
+}
+
+class ScannerPage extends StatelessWidget {
+  const ScannerPage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    bool scanned = false;
+    return Scaffold(
+      appBar: AppBar(title: const Text("QR Scanner")),
+      body: MobileScanner(
+        onDetect: (capture) {
+          if (scanned) return; // prevent multiple scan attempts
+
+          final barcode = capture.barcodes.first;
+          final code = barcode.rawValue;
+
+          if (code == null) return;
+
+          scanned = true;
+
+          Navigator.pop(context, code);
+        },
+      ),
+    );
+  }
+}
+
+class ScannedPage extends StatefulWidget {
+  final String foodItemid;
+
+  const ScannedPage({super.key, required this.foodItemid});
+
+  @override
+  State<ScannedPage> createState() => _ScannedPageState();
+}
+
+class _ScannedPageState extends State<ScannedPage> {
+  @override
+  Widget build(BuildContext context) {
+    context.read<FoodItemProvider>().completeStatus(widget.foodItemid);
+    return Scaffold(
+      appBar: AppBar(),
+      body: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24.0),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(
+                Icons.check_circle_outline,
+                size: 140,
+                color: Color(0xFF8B3A3A),
+              ),
+
+              const SizedBox(height: 20),
+
+              const Text(
+                "Transaction Verified",
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 22,
+                  fontWeight: FontWeight.bold,
+                  color: Color(0xFF8B3A3A),
+                ),
+              ),
+
+              const SizedBox(height: 8),
+
+              const Text(
+                "Thank you for using Elbigayan.",
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: 14, color: Colors.grey),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

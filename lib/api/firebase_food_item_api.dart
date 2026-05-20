@@ -114,4 +114,13 @@ class FirebaseFoodItemApi {
       return "Error: ${e.message}";
     }
   }
+
+  Future<String> completeStatus(String id) async {
+    try {
+      await db.collection("food_items").doc(id).update({'status': 'Completed'});
+      return "Transaction Completed!";
+    } on FirebaseException catch (e) {
+      return "Error: ${e.message}";
+    }
+  }
 }
