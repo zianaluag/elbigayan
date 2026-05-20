@@ -480,9 +480,21 @@ class _PostModalState extends State<PostModal> {
 
                           if (_formKey.currentState!.validate()) {
                             _formKey.currentState!.save();
-                            final currentUser = context
-                                .read<UserAuthProvider>()
-                                .currentUser!;
+                            final currentUser = context.read<UserAuthProvider>().currentUser!;
+                            String fetchedUserName = currentUser.displayName ?? currentUser.email!.split('@')[0];
+                            
+                            try {
+                              DocumentSnapshot userDoc = await FirebaseFirestore.instance.collection('users').doc(currentUser.uid).get();
+                              if (userDoc.exists && userDoc.data() != null) {
+                                var data = userDoc.data() as Map<String, dynamic>;
+                                if (data.containsKey('username') && data['username'].toString().isNotEmpty) {
+                                  fetchedUserName = data['username'];
+                                }
+                              }
+                            } catch (e) {
+                              debugPrint("Failed to fetch custom username: $e");
+                            }
+
                             double? currentLat;
                             double? currentLng;
                             Map<String, dynamic>? currentGeo;
@@ -533,9 +545,7 @@ class _PostModalState extends State<PostModal> {
 
                             FoodItem temp = FoodItem(
                               userId: currentUser.uid,
-                              userName:
-                                  currentUser.displayName ??
-                                  currentUser.email!.split('@')[0],
+                              userName:fetchedUserName,
                               title: _titleController.text.trim(),
                               description: _descController.text.trim(),
                               category: _selectedCategory!,
