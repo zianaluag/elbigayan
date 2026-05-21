@@ -7,7 +7,7 @@ plugins {
 
 android {
     namespace = "com.example.cmsc23_project"
-    compileSdk = flutter.compileSdkVersion
+    compileSdk = 36
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
