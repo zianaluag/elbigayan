@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'firebase_options.dart';
 import 'providers/auth_provider.dart';
 import 'providers/food_item_provider.dart';
+import 'providers/notification_provider.dart';
 import 'screens/home_page.dart';
 import 'api/notification_api.dart';
 
@@ -21,6 +22,9 @@ Future<void> main() async {
       providers: [
         ChangeNotifierProvider(create: ((context) => UserAuthProvider())),
         ChangeNotifierProvider(create: ((context) => FoodItemProvider())),
+        ChangeNotifierProvider(
+          create: (_) => NotificationProvider(notifService),
+        ),
       ],
       child: const MyApp(),
     ),
