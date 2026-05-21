@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:geolocator/geolocator.dart';
 import '../api/firebase_food_item_api.dart';
 import '../api/notification_api.dart';
 import '../models/food_item_model.dart';
@@ -15,6 +16,15 @@ class NotificationProvider with ChangeNotifier {
 
   NotificationProvider(this._notifService);
 
+  // formats meters into readable distance
+  String _formatDistance(double meters) {
+    if (meters < 1000) {
+      return "${meters.round()}m";
+    } else {
+      return "${(meters / 1000).toStringAsFixed(1)}km";
+    }
+  }
+
   void startWatching({
     required String currentUserId,
     required double lat,
@@ -23,7 +33,6 @@ class NotificationProvider with ChangeNotifier {
     required List<String> dietaryTags,
     required bool notifyNewItems,
   }) {
-    // cancel any existing subscription before starting fresh
     _subscription?.cancel();
 
     if (!notifyNewItems || dietaryTags.isEmpty) return;
@@ -36,7 +45,6 @@ class NotificationProvider with ChangeNotifier {
         .getLocalFoodItems(lat, lng, radius, 'For You', dietaryTags)
         .listen((docs) {
       if (_isFirstEmission) {
-        // record everything already on screen as seen, don't notify
         for (var doc in docs) {
           _seenIds.add(doc.id);
         }
@@ -51,18 +59,30 @@ class NotificationProvider with ChangeNotifier {
         final data = doc.data() as Map<String, dynamic>;
         final item = FoodItem.fromJson(data);
 
-        // skip own posts
         if (item.userId == currentUserId) continue;
 
-        // skip items that existed before we started watching
         if (item.createdAt != null &&
             item.createdAt!.isBefore(_watchStartTime)) continue;
 
+        // calculate distance, fall back if item has no coordinates
+        String distanceText = "malapit sa'yo";
+        if (item.latitude != null && item.longitude != null) {
+          final distance = Geolocator.distanceBetween(
+            lat,
+            lng,
+            item.latitude!,
+            item.longitude!,
+          );
+          distanceText = _formatDistance(distance);
+        }
+
         _notifService.showNewItem(
-          item.title,
-          "${item.userName} posted ${item.title} nearby",
+          "Nag-post ng ${item.title} si ${item.userName}!",
+          "Nasa $distanceText lang mula sa'yo!",
         );
       }
+    }, onError: (e) {
+      print('[notif] stream error: $e');
     });
   }
 
