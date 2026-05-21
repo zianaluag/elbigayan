@@ -4,16 +4,27 @@ import 'package:provider/provider.dart';
 import 'firebase_options.dart';
 import 'providers/auth_provider.dart';
 import 'providers/food_item_provider.dart';
+import 'providers/notification_provider.dart';
 import 'screens/home_page.dart';
+import 'api/notification_api.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+
+  // set up local notifications once at app start
+  final notifService = NotificationService();
+  await notifService.init();
+  await notifService.requestPermission();
+
   runApp(
     MultiProvider(
       providers: [
         ChangeNotifierProvider(create: ((context) => UserAuthProvider())),
         ChangeNotifierProvider(create: ((context) => FoodItemProvider())),
+        ChangeNotifierProvider(
+          create: (_) => NotificationProvider(notifService),
+        ),
       ],
       child: const MyApp(),
     ),
@@ -29,8 +40,8 @@ class MyApp extends StatelessWidget {
       title: 'Elbigayan',
       initialRoute: '/',
       routes: {'/': (context) => const HomePage()},
-      
-      themeMode: ThemeMode.system, 
+
+      themeMode: ThemeMode.system,
 
       theme: ThemeData(
         useMaterial3: true,

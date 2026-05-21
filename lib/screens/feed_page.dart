@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../models/food_item_model.dart';
 import '../providers/food_item_provider.dart';
+import '../providers/notification_provider.dart';
 import 'modal_post.dart';
 import 'drawer.dart';
 import 'dart:convert';
@@ -38,6 +39,7 @@ class _FeedPageState extends State<FeedPage> {
     'Other',
   ];
   bool _isUserVerified = false;
+  bool _notifyNewItems = true;
 
   @override
   void initState() {
@@ -62,6 +64,7 @@ class _FeedPageState extends State<FeedPage> {
         if (data.containsKey('latitude')) _myLat = data['latitude'];
         if (data.containsKey('longitude')) _myLng = data['longitude'];
         _isUserVerified = data['isVerified'] ?? false;
+        _notifyNewItems = data['notifyNewItems'] ?? true;
       });
 
       if (mounted) {
@@ -72,6 +75,18 @@ class _FeedPageState extends State<FeedPage> {
           _selectedFilter,
           _myDietaryTags,
         );
+
+        // start watching for new matching items after profile is loaded
+        if (_myLat != null && _myLng != null) {
+          context.read<NotificationProvider>().startWatching(
+            currentUserId: widget.user.uid,
+            lat: _myLat!,
+            lng: _myLng!,
+            radius: _discoveryRadius,
+            dietaryTags: _myDietaryTags,
+            notifyNewItems: _notifyNewItems,
+          );
+        }
       }
     }
   }
