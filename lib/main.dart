@@ -7,6 +7,7 @@ import 'providers/food_item_provider.dart';
 import 'providers/notification_provider.dart';
 import 'screens/home_page.dart';
 import 'api/notification_api.dart';
+import 'providers/message_provider.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -22,6 +23,7 @@ Future<void> main() async {
       providers: [
         ChangeNotifierProvider(create: ((context) => UserAuthProvider())),
         ChangeNotifierProvider(create: ((context) => FoodItemProvider())),
+        ChangeNotifierProvider(create: (_) => MessageProvider()),
         ChangeNotifierProvider(
           create: (_) => NotificationProvider(notifService),
         ),

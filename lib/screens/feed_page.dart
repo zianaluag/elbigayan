@@ -12,6 +12,7 @@ import 'package:geolocator/geolocator.dart';
 import 'verification_page.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
+import '../providers/message_provider.dart';
 
 class FeedPage extends StatefulWidget {
   final User user;
@@ -540,6 +541,11 @@ class _FeedPageState extends State<FeedPage> {
                               foodItem.id!,
                               uid,
                               username,
+                            );
+                            context.read<MessageProvider>().assignUserToItem(
+                              itemId: foodItem.id!,
+                              publisherId: widget.user.uid,
+                              interestedUserId: uid,
                             );
                           },
                         ),
