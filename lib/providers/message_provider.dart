@@ -6,6 +6,7 @@ import 'dart:async';
 class MessageProvider with ChangeNotifier {
   final FirebaseFirestore _db = FirebaseFirestore.instance;
 
+
   List<Message> _messages = [];
   StreamSubscription? _subscription;
 
@@ -49,7 +50,6 @@ class MessageProvider with ChangeNotifier {
         .map((snapshot) => snapshot.docs);
   }
 
-
   void startListening(String conversationId) {
     _subscription?.cancel();
     _subscription = getMessagesStream(conversationId).listen((msgs) {
@@ -62,18 +62,22 @@ class MessageProvider with ChangeNotifier {
     required String itemId,
     required String publisherId,
     required String interestedUserId,
+    required String publisherName,
+    required String interestedUserName,
+    required String itemTitle,
   }) async {
     final convoId = _db.collection("messages").doc().id;
-
     await _db.collection("messages").doc(convoId).set({
       "participants": [publisherId, interestedUserId],
       "lastMessage": "",
       "lastTimestamp": DateTime.now(),
       "itemId": itemId,
+      "itemTitle": itemTitle,                   
+      "publisherName": publisherName,           
+      "interestedUserName": interestedUserName, 
     });
   }
 
- 
   void stopListening() {
     _subscription?.cancel();
     _subscription = null;

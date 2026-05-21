@@ -16,22 +16,37 @@ class InboxPage extends StatelessWidget {
       body: StreamBuilder(
         stream: provider.getUserConversations(currentUserId),
         builder: (context, snapshot) {
-          if (!snapshot.hasData) return const Center(child: CircularProgressIndicator());
+          if (!snapshot.hasData) {
+            return const Center(child: CircularProgressIndicator());
+          }
           final convos = snapshot.data!;
-          if (convos.isEmpty) return const Center(child: Text("No conversations yet"));
+          if (convos.isEmpty) {
+            return const Center(child: Text("No conversations yet"));
+          }
 
           return ListView.builder(
             itemCount: convos.length,
             itemBuilder: (context, index) {
               final convo = convos[index];
-              final participants = List<String>.from(convo["participants"]);
-              final otherUserId = participants.firstWhere((id) => id != currentUserId);
+
+              final publisherName = convo["publisherName"] ?? "";
+              final interestedUserName = convo["interestedUserName"] ?? "";
+              final itemTitle = convo["itemTitle"] ?? "";
               final lastMessage = convo["lastMessage"] ?? "";
+
+              final participants = List<String>.from(convo["participants"]);
+              final otherUserName = (currentUserId == convo["publisherId"])
+                  ? interestedUserName
+                  : publisherName;
 
               return ListTile(
                 leading: const Icon(Icons.chat),
-                title: Text("Chat with $otherUserId"),
-                subtitle: Text(lastMessage),
+                title: Text("$otherUserName • $itemTitle"),
+                subtitle: Text(
+                  lastMessage.isNotEmpty ? lastMessage : "No messages yet",
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
                 onTap: () {
                   Navigator.push(
                     context,
@@ -39,7 +54,9 @@ class InboxPage extends StatelessWidget {
                       builder: (context) => MessagingPage(
                         conversationId: convo.id,
                         currentUserId: currentUserId,
-                        otherUserId: otherUserId,
+                        otherUserId: participants.firstWhere(
+                          (id) => id != currentUserId,
+                        ),
                       ),
                     ),
                   );

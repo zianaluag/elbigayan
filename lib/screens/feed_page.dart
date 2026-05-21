@@ -180,6 +180,12 @@ class _FeedPageState extends State<FeedPage> {
     );
   }
 
+  Future<String> _getUserNickname(String uid) async {
+    final doc = await FirebaseFirestore.instance.collection('users').doc(uid).get();
+    final data = doc.data();
+    return data?['userName'] ?? 'Anonymous';
+  }
+
   Widget _buildFeed(List<DocumentSnapshot> docs, bool isMyPostsTab) {
     List<DocumentSnapshot> sortedDocs = List.from(docs);
 
@@ -537,16 +543,22 @@ class _FeedPageState extends State<FeedPage> {
                         padding: const EdgeInsets.symmetric(vertical: 4),
                         child: InterestedUserTile(
                           userId: uid,
-                          onAssign: (username) {
+                          onAssign: (username) async {
                             context.read<FoodItemProvider>().reserveFoodItem(
                               foodItem.id!,
                               uid,
                               username,
                             );
+
+                            final interestedUserName = await _getUserNickname(uid);
+
                             context.read<MessageProvider>().assignUserToItem(
                               itemId: foodItem.id!,
                               publisherId: widget.user.uid,
                               interestedUserId: uid,
+                              publisherName: foodItem.userName,      
+                              interestedUserName: interestedUserName, 
+                              itemTitle: foodItem.title,
                             );
                           },
                         ),
