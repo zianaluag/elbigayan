@@ -91,7 +91,7 @@ class _PostModalState extends State<PostModal> {
       context: context,
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
       builder: (BuildContext context) {
         return SafeArea(
@@ -268,6 +268,7 @@ class _PostModalState extends State<PostModal> {
                 ),
                 const SizedBox(height: 24),
                 TextFormField(
+                  maxLength: 20,
                   controller: _titleController,
                   decoration: _customInputDecoration('ITEM NAME'),
                   validator: (v) => v!.isEmpty ? 'Required' : null,
@@ -479,14 +480,24 @@ class _PostModalState extends State<PostModal> {
 
                           if (_formKey.currentState!.validate()) {
                             _formKey.currentState!.save();
-                            final currentUser = context.read<UserAuthProvider>().currentUser!;
-                            String fetchedUserName = currentUser.displayName ?? currentUser.email!.split('@')[0];
-                            
+                            final currentUser = context
+                                .read<UserAuthProvider>()
+                                .currentUser!;
+                            String fetchedUserName =
+                                currentUser.displayName ??
+                                currentUser.email!.split('@')[0];
+
                             try {
-                              DocumentSnapshot userDoc = await FirebaseFirestore.instance.collection('users').doc(currentUser.uid).get();
+                              DocumentSnapshot userDoc = await FirebaseFirestore
+                                  .instance
+                                  .collection('users')
+                                  .doc(currentUser.uid)
+                                  .get();
                               if (userDoc.exists && userDoc.data() != null) {
-                                var data = userDoc.data() as Map<String, dynamic>;
-                                if (data.containsKey('username') && data['username'].toString().isNotEmpty) {
+                                var data =
+                                    userDoc.data() as Map<String, dynamic>;
+                                if (data.containsKey('username') &&
+                                    data['username'].toString().isNotEmpty) {
                                   fetchedUserName = data['username'];
                                 }
                               }
@@ -544,7 +555,7 @@ class _PostModalState extends State<PostModal> {
 
                             FoodItem temp = FoodItem(
                               userId: currentUser.uid,
-                              userName:fetchedUserName,
+                              userName: fetchedUserName,
                               title: _titleController.text.trim(),
                               description: _descController.text.trim(),
                               category: _selectedCategory!,

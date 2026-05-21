@@ -322,7 +322,7 @@ class _FeedPageState extends State<FeedPage> {
                           ],
                         ),
                         const SizedBox(height: 4),
-                        Row(
+                        Wrap(
                           children: [
                             Text(
                               foodItem.title,
@@ -655,9 +655,7 @@ class _FeedPageState extends State<FeedPage> {
                   print("Scanned: $result");
                   Navigator.push(
                     context,
-                    MaterialPageRoute(
-                      builder: (_) => ScannedPage(foodItemid: result),
-                    ),
+                    MaterialPageRoute(builder: (_) => ScannedPage()),
                   );
                 }
               },
@@ -956,6 +954,7 @@ class ScannerPage extends StatelessWidget {
           cooldown = true;
 
           if (verification == "validqr") {
+            context.read<FoodItemProvider>().completeStatus(code);
             Navigator.pop(context, code);
             return;
           } else {
@@ -971,9 +970,7 @@ class ScannerPage extends StatelessWidget {
 }
 
 class ScannedPage extends StatefulWidget {
-  final String foodItemid;
-
-  const ScannedPage({super.key, required this.foodItemid});
+  const ScannedPage({super.key});
 
   @override
   State<ScannedPage> createState() => _ScannedPageState();
@@ -982,14 +979,6 @@ class ScannedPage extends StatefulWidget {
 class _ScannedPageState extends State<ScannedPage> {
   @override
   Widget build(BuildContext context) {
-    context.read<FoodItemProvider>().completeStatus(widget.foodItemid);
-    print(widget.foodItemid);
-    print(widget.foodItemid);
-    print(widget.foodItemid);
-    print(widget.foodItemid);
-    print(widget.foodItemid);
-    print(widget.foodItemid);
-    print(widget.foodItemid);
     return Scaffold(
       appBar: AppBar(),
       body: Center(
