@@ -143,22 +143,6 @@ Future<void> _getLocation() async {
           icon: const Icon(Icons.arrow_back, color: Colors.white),
           onPressed: () => Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => FeedPage(user: widget.user!))),
         ),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.logout, color: Colors.white),
-            onPressed: () async {
-              final navigator = Navigator.of(context);
-              await FirebaseAuth.instance.signOut();
-              if (context.mounted) {
-                context.read<UserAuthProvider>().signOut();
-              }
-              navigator.pushAndRemoveUntil(
-                MaterialPageRoute(builder: (_) => const SignInPage()),
-                (route) => false,
-              );
-            },
-          ),
-        ],
 
         title: const Text("Profile Settings", style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
       ),
