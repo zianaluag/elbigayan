@@ -305,6 +305,31 @@ Future<void> _getLocation() async {
                     label: "${discoveryRadius.toInt()} km",
                     onChanged: (val) => setState(() { discoveryRadius = val; hasChanges = true; }),
                   ),
+
+                  const SizedBox(height: 10),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      const Text(
+                        "New Item Alerts",
+                        style: TextStyle(
+                          color: Colors.grey,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      Switch(
+                        value: notifyNewItems,
+                        activeThumbColor: const Color(0xFF8B3A3A),
+                        onChanged: isEditing
+                            ? (val) => setState(() {
+                                  notifyNewItems = val;
+                                  hasChanges = true;
+                                })
+                            : null,
+                      ),
+                    ],
+                  ),
+
                   const SizedBox(height: 30),
                   if (hasChanges)
                     ElevatedButton(
