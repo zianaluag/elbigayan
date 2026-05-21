@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import '../providers/message_provider.dart';
 import '../models/message_model.dart';
 
@@ -27,17 +28,41 @@ class _MessagingPageState extends State<MessagingPage> {
     final provider = context.read<MessageProvider>();
 
     return Scaffold(
-      appBar: AppBar(title: Text("Chat with ${widget.otherUserId}")),
+      appBar: AppBar(
+        title: StreamBuilder<DocumentSnapshot>(
+          stream: FirebaseFirestore.instance
+              .collection("messages")
+              .doc(widget.conversationId)
+              .snapshots(),
+          builder: (context, snapshot) {
+            if (!snapshot.hasData) return const Text("Loading...");
+            final data = snapshot.data!.data() as Map<String, dynamic>;
+            final itemTitle = data["itemTitle"] ?? "";
+            final publisherName = data["publisherName"] ?? "";
+            final interestedUserName = data["interestedUserName"] ?? "";
+            final participants = List<String>.from(data["participants"]);
+
+  
+            final otherUserName = (widget.currentUserId == participants[0])
+                ? interestedUserName
+                : publisherName;
+
+            return Text("$otherUserName • $itemTitle");
+          },
+        ),
+      ),
       body: Column(
         children: [
           Expanded(
             child: StreamBuilder<List<Message>>(
               stream: provider.getMessagesStream(widget.conversationId),
               builder: (context, snapshot) {
-                if (!snapshot.hasData) return const Center(child: CircularProgressIndicator());
+                if (!snapshot.hasData) {
+                  return const Center(child: CircularProgressIndicator());
+                }
                 final messages = snapshot.data!;
                 return ListView.builder(
-                  reverse: true, // newest at bottom
+                  reverse: true, 
                   itemCount: messages.length,
                   itemBuilder: (context, index) {
                     final msg = messages[index];
@@ -62,7 +87,10 @@ class _MessagingPageState extends State<MessagingPage> {
           Row(
             children: [
               Expanded(
-                child: TextField(controller: _controller, decoration: const InputDecoration(hintText: "Type a message")),
+                child: TextField(
+                  controller: _controller,
+                  decoration: const InputDecoration(hintText: "Type a message"),
+                ),
               ),
               IconButton(
                 icon: const Icon(Icons.send),
