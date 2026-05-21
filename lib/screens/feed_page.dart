@@ -883,11 +883,26 @@ class _QrPageState extends State<QrPage> {
     return Scaffold(
       appBar: AppBar(title: const Text("QR Code")),
       body: Center(
-        child: QrImageView(
-          data: widget.foodItem.id!,
-          version: QrVersions.auto,
-          size: 200,
-          gapless: false,
+        child: Container(
+          padding: const EdgeInsets.all(20),
+          decoration: BoxDecoration(
+            color: Colors.white, 
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: QrImageView(
+            data: widget.foodItem.id!,
+            version: QrVersions.auto,
+            size: 200,
+            gapless: false,
+            dataModuleStyle: const QrDataModuleStyle(
+              dataModuleShape: QrDataModuleShape.square,
+              color: Colors.black,
+            ),
+            eyeStyle: const QrEyeStyle(
+              eyeShape: QrEyeShape.square,
+              color: Colors.black,
+            ),
+          ),
         ),
       ),
     );

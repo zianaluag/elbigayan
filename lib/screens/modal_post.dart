@@ -89,9 +89,9 @@ class _PostModalState extends State<PostModal> {
   Future<void> _showImageSourceSheet(int number) async {
     showModalBottomSheet(
       context: context,
-      backgroundColor: const Color(0xFFFFF5F5),
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
       builder: (BuildContext context) {
         return SafeArea(
@@ -171,7 +171,7 @@ class _PostModalState extends State<PostModal> {
       labelText: label,
       labelStyle: TextStyle(color: Colors.grey[700], fontSize: 14),
       filled: true,
-      fillColor: Colors.white,
+      fillColor: Theme.of(context).inputDecorationTheme.fillColor,
       enabledBorder: const OutlineInputBorder(
         borderSide: BorderSide(color: Color(0xFF8B3A3A), width: 1),
       ),
@@ -190,7 +190,7 @@ class _PostModalState extends State<PostModal> {
   @override
   Widget build(BuildContext context) {
     return Dialog(
-      backgroundColor: const Color(0xFFFFF5F5),
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       surfaceTintColor: Colors.transparent,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       clipBehavior: Clip.antiAlias,
@@ -212,14 +212,13 @@ class _PostModalState extends State<PostModal> {
                       size: 32,
                       color: const Color(0xFF8B3A3A),
                     ),
-                    const SizedBox(width: 12),
                     Text(
                       widget.type == 'Edit' ? 'EDIT POST' : "CREATE POST",
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 24,
                         fontWeight: FontWeight.w900,
                         letterSpacing: 1.2,
-                        color: Color(0xFF2C2C2C),
+                        color: Theme.of(context).colorScheme.onSurface,
                       ),
                     ),
                   ],
@@ -233,7 +232,7 @@ class _PostModalState extends State<PostModal> {
                     height: 160,
                     width: double.infinity,
                     decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: Theme.of(context).cardColor,
                       borderRadius: BorderRadius.circular(4),
                       border: Border.all(
                         color: const Color(0xFF8B3A3A),
@@ -331,7 +330,7 @@ class _PostModalState extends State<PostModal> {
                       vertical: 16,
                     ),
                     decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: Theme.of(context).cardColor,
                       borderRadius: BorderRadius.circular(4),
                       border: Border.all(
                         color: const Color(0xFF8B3A3A),
@@ -383,7 +382,7 @@ class _PostModalState extends State<PostModal> {
                     height: 160,
                     width: double.infinity,
                     decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: Theme.of(context).cardColor,
                       borderRadius: BorderRadius.circular(4),
                       border: Border.all(
                         color: const Color(0xFF8B3A3A),

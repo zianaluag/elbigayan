@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:geolocator/geolocator.dart';
 import '../providers/auth_provider.dart';
-import 'signin_page.dart';
 import 'feed_page.dart';
 import 'verification_page.dart';
 import 'package:geocoding/geocoding.dart';
@@ -230,7 +229,8 @@ Future<void> _getLocation() async {
                     width: double.infinity,
                     padding: const EdgeInsets.all(20),
                     decoration: BoxDecoration(
-                      color: Colors.white,
+
+                      color: Theme.of(context).cardColor, 
                       borderRadius: BorderRadius.circular(15),
                       boxShadow: [
                         BoxShadow(
