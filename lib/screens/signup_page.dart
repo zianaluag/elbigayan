@@ -133,7 +133,9 @@ class _SignUpState extends State<SignUpPage> {
   Widget get usernameField => Padding(
     padding: const EdgeInsets.only(bottom: 15),
     child: TextFormField(
+      maxLength: 10,
       decoration: const InputDecoration(
+        counterText: "",
         enabledBorder: OutlineInputBorder(
           borderSide: BorderSide(color: Color(0xFF892E25)),
         ),

@@ -178,7 +178,11 @@ Future<void> _getLocation() async {
                               const SizedBox(height: 15),
                               TextFormField(
                                 initialValue: username,
-                                decoration: const InputDecoration(hintText: "Enter username"),
+                                maxLength: 10,
+                                decoration: const InputDecoration(
+                                  hintText: "Enter username",
+                                  counterText: "",
+                                ),
                                 onChanged: (_) => setState(() => hasChanges = true),
                                 onSaved: (val) => username = val,
                               ),

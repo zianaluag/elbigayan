@@ -30,7 +30,6 @@ class _FeedPageState extends State<FeedPage> {
   double? _myLng;
   final List<String> _categories = [
     'All',
-    'For You',
     'Vegan',
     'Home-Cooked',
     'Raw Ingredients',
@@ -102,9 +101,17 @@ class _FeedPageState extends State<FeedPage> {
   }
 
   String _getExpiryDate(DateTime? date) {
-    Duration diff = DateTime.now().difference(date!) * -1;
-    if (diff.inDays <= 1) return "${diff.inDays} day";
-    return "${diff.inDays} days";
+    if (date == null) return "Expired";
+    Duration diff = date.difference(DateTime.now());
+    int days = (diff.inSeconds / (24 * 60 * 60)).ceil();
+
+    if (days <= 0) {
+      return "0 days";
+    } else if (days == 1) {
+      return "1 day";
+    } else {
+      return "$days days";
+    }
   }
 
   void _confirmInterest(FoodItem item, bool isCurrentlyInterested) {
@@ -213,7 +220,7 @@ class _FeedPageState extends State<FeedPage> {
                 : null,
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withOpacity(0.2),
+                color: Colors.black.withValues(alpha: 0.2),
                 blurRadius: 5,
                 offset: const Offset(0, 2),
               ),
@@ -225,26 +232,62 @@ class _FeedPageState extends State<FeedPage> {
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Container(
-                    width: 100,
-                    height: 100,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(10),
-                      color: Colors.grey[300],
-                    ),
-                    clipBehavior: Clip.hardEdge,
-                    child:
-                        foodItem.imageUrl != null &&
-                            foodItem.imageUrl!.isNotEmpty
-                        ? Image.memory(
-                            base64Decode(foodItem.imageUrl!),
-                            fit: BoxFit.cover,
-                            errorBuilder: (c, e, s) => const Icon(
-                              Icons.broken_image,
-                              color: Colors.grey,
-                            ),
-                          )
-                        : const Icon(Icons.fastfood, color: Colors.grey),
+                  Column(
+                    children: [
+                      Container(
+                        width: 100,
+                        height: 100,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(10),
+                          color: Colors.grey[300],
+                        ),
+                        clipBehavior: Clip.hardEdge,
+                        child:
+                            foodItem.imageUrl != null &&
+                                foodItem.imageUrl!.isNotEmpty
+                            ? Image.memory(
+                                base64Decode(foodItem.imageUrl!),
+                                fit: BoxFit.cover,
+                                errorBuilder: (c, e, s) => const Icon(
+                                  Icons.broken_image,
+                                  color: Colors.grey,
+                                ),
+                              )
+                            : const Icon(Icons.fastfood, color: Colors.grey),
+                      ),
+                      if (distanceString.isNotEmpty || foodItem.address != null)
+                        Container(
+                          width: 100,
+                          padding: const EdgeInsets.only(top: 8),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.center,
+                            children: [
+                              if (distanceString.isNotEmpty)
+                                Text(
+                                  distanceString,
+                                  style: const TextStyle(
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.bold,
+                                    color: Colors.blue,
+                                  ),
+                                  textAlign: TextAlign.center,
+                                ),
+                              if (foodItem.address != null)
+                                Text(
+                                  foodItem.address!,
+                                  style: const TextStyle(
+                                    fontSize: 9,
+                                    color: Colors.blue,
+                                  ),
+                                  textAlign: TextAlign.center,
+                                  maxLines:
+                                      2,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                            ],
+                          ),
+                        ),
+                    ],
                   ),
                   const SizedBox(width: 12),
                   Expanded(
@@ -262,33 +305,9 @@ class _FeedPageState extends State<FeedPage> {
                                   fontWeight: FontWeight.bold,
                                   color: Colors.grey,
                                 ),
+                                maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                               ),
-                            ),
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.end,
-                              children: [
-                                if (foodItem.address != null)
-                                  Text(
-                                    foodItem.address!,
-                                    style: TextStyle(
-                                      fontSize: 10,
-                                      fontWeight: FontWeight.bold,
-                                      color: Theme.of(
-                                        context,
-                                      ).colorScheme.onSurface,
-                                    ),
-                                  ),
-                                if (distanceString.isNotEmpty)
-                                  Text(
-                                    distanceString,
-                                    style: const TextStyle(
-                                      fontSize: 9,
-                                      fontWeight: FontWeight.bold,
-                                      color: Colors.blue,
-                                    ),
-                                  ),
-                              ],
                             ),
                           ],
                         ),
@@ -342,24 +361,6 @@ class _FeedPageState extends State<FeedPage> {
                             ),
                             if (isDietMatch) ...[
                               const SizedBox(width: 5),
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 5,
-                                  vertical: 2,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: Colors.red,
-                                  borderRadius: BorderRadius.circular(3),
-                                ),
-                                child: const Text(
-                                  "For You",
-                                  style: TextStyle(
-                                    fontSize: 8,
-                                    fontWeight: FontWeight.bold,
-                                    color: Colors.white,
-                                  ),
-                                ),
-                              ),
                             ],
                           ],
                         ),
@@ -370,7 +371,7 @@ class _FeedPageState extends State<FeedPage> {
                             fontSize: 11,
                             color: Theme.of(
                               context,
-                            ).colorScheme.onSurface.withOpacity(0.8),
+                            ).colorScheme.onSurface.withValues(alpha: 0.8),
                           ),
                         ),
                         const SizedBox(height: 10),
@@ -886,7 +887,7 @@ class _QrPageState extends State<QrPage> {
         child: Container(
           padding: const EdgeInsets.all(20),
           decoration: BoxDecoration(
-            color: Colors.white, 
+            color: Colors.white,
             borderRadius: BorderRadius.circular(12),
           ),
           child: QrImageView(
