@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:fluttertoast/fluttertoast.dart';
 import 'package:provider/provider.dart';
 import '../models/food_item_model.dart';
 import '../providers/food_item_provider.dart';
@@ -181,7 +182,10 @@ class _FeedPageState extends State<FeedPage> {
   }
 
   Future<String> _getUserNickname(String uid) async {
-    final doc = await FirebaseFirestore.instance.collection('users').doc(uid).get();
+    final doc = await FirebaseFirestore.instance
+        .collection('users')
+        .doc(uid)
+        .get();
     final data = doc.data();
     return data?['userName'] ?? 'Anonymous';
   }
@@ -287,8 +291,7 @@ class _FeedPageState extends State<FeedPage> {
                                     color: Colors.blue,
                                   ),
                                   textAlign: TextAlign.center,
-                                  maxLines:
-                                      2,
+                                  maxLines: 2,
                                   overflow: TextOverflow.ellipsis,
                                 ),
                             ],
@@ -366,9 +369,7 @@ class _FeedPageState extends State<FeedPage> {
                                 ),
                               ),
                             ),
-                            if (isDietMatch) ...[
-                              const SizedBox(width: 5),
-                            ],
+                            if (isDietMatch) ...[const SizedBox(width: 5)],
                           ],
                         ),
                         const SizedBox(height: 2),
@@ -550,14 +551,16 @@ class _FeedPageState extends State<FeedPage> {
                               username,
                             );
 
-                            final interestedUserName = await _getUserNickname(uid);
+                            final interestedUserName = await _getUserNickname(
+                              uid,
+                            );
 
                             context.read<MessageProvider>().assignUserToItem(
                               itemId: foodItem.id!,
                               publisherId: widget.user.uid,
                               interestedUserId: uid,
-                              publisherName: foodItem.userName,      
-                              interestedUserName: interestedUserName, 
+                              publisherName: foodItem.userName,
+                              interestedUserName: interestedUserName,
                               itemTitle: foodItem.title,
                             );
                           },
@@ -909,7 +912,7 @@ class _QrPageState extends State<QrPage> {
             borderRadius: BorderRadius.circular(12),
           ),
           child: QrImageView(
-            data: widget.foodItem.id!,
+            data: "${widget.foodItem.id!}validqr",
             version: QrVersions.auto,
             size: 200,
             gapless: false,
@@ -933,21 +936,34 @@ class ScannerPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    bool scanned = false;
+    bool cooldown = false;
     return Scaffold(
       appBar: AppBar(title: const Text("QR Scanner")),
       body: MobileScanner(
-        onDetect: (capture) {
-          if (scanned) return; // prevent multiple scan attempts
+        onDetect: (capture) async {
+          if (cooldown) return;
 
           final barcode = capture.barcodes.first;
-          final code = barcode.rawValue;
+          final code_with_validation = barcode.rawValue;
+          final verification = code_with_validation!.substring(
+            code_with_validation.length - 7,
+          );
+          final code = code_with_validation.substring(
+            0,
+            code_with_validation.length - 8,
+          );
 
-          if (code == null) return;
+          cooldown = true;
 
-          scanned = true;
+          if (verification == "validqr") {
+            Navigator.pop(context, code);
+            return;
+          } else {
+            Fluttertoast.showToast(msg: "Invalid QR");
+            await Future.delayed(const Duration(seconds: 2));
 
-          Navigator.pop(context, code);
+            cooldown = false;
+          }
         },
       ),
     );
@@ -967,6 +983,13 @@ class _ScannedPageState extends State<ScannedPage> {
   @override
   Widget build(BuildContext context) {
     context.read<FoodItemProvider>().completeStatus(widget.foodItemid);
+    print(widget.foodItemid);
+    print(widget.foodItemid);
+    print(widget.foodItemid);
+    print(widget.foodItemid);
+    print(widget.foodItemid);
+    print(widget.foodItemid);
+    print(widget.foodItemid);
     return Scaffold(
       appBar: AppBar(),
       body: Center(
