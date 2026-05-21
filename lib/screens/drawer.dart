@@ -2,9 +2,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import '../providers/food_item_provider.dart';
 import 'package:provider/provider.dart';
-import '../providers/auth_provider.dart';
 import 'user_details_page.dart';
-import 'signin_page.dart';
 
 class DrawerWidget extends StatefulWidget {
   final User? user;
@@ -61,19 +59,9 @@ class _DrawerWidgetState extends State<DrawerWidget> {
             leading: const Icon(Icons.logout, color: Colors.red),
             title: const Text('Sign Out'),
             onTap: () async {
-              final navigator = Navigator.of(context);
 
               context.read<FoodItemProvider>().clearFoodItems();
               await FirebaseAuth.instance.signOut();
-
-              if (context.mounted) {
-                context.read<UserAuthProvider>().signOut();
-              }
-
-              navigator.pushAndRemoveUntil(
-                MaterialPageRoute(builder: (_) => const SignInPage()),
-                (route) => false,
-              );
             },
           ),
         ],

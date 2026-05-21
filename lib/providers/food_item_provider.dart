@@ -17,13 +17,14 @@ class FoodItemProvider with ChangeNotifier {
     List<String> userTags,
   ) {
     if (lat != null && lng != null) {
-      _foodItemsStream = firebaseService
-          .getLocalFoodItems(lat, lng, radius, category, userTags)
-          .map((docs) => docs.cast<DocumentSnapshot>());
+      _foodItemsStream = firebaseService.getLocalFoodItems(lat, lng, radius, category, userTags)
+          .map((docs) => docs.cast<DocumentSnapshot>())
+          .asBroadcastStream();
     } else {
       _foodItemsStream = firebaseService
           .getFilteredFoodItems(category)
-          .map((snapshot) => snapshot.docs);
+          .map((snapshot) => snapshot.docs)
+          .asBroadcastStream();
     }
     notifyListeners();
   }
