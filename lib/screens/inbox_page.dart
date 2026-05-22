@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import '../providers/message_provider.dart';
 import 'messaging_page.dart';
 
@@ -13,7 +14,7 @@ class InboxPage extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(title: const Text("Messages")),
-      body: StreamBuilder(
+      body: StreamBuilder<List<QueryDocumentSnapshot>>(
         stream: provider.getUserConversations(currentUserId),
         builder: (context, snapshot) {
           if (!snapshot.hasData) {
@@ -28,20 +29,28 @@ class InboxPage extends StatelessWidget {
             itemCount: convos.length,
             itemBuilder: (context, index) {
               final convo = convos[index];
+              final data = convo.data() as Map<String, dynamic>;
 
-              final publisherName = convo["publisherName"] ?? "";
-              final interestedUserName = convo["interestedUserName"] ?? "";
-              final itemTitle = convo["itemTitle"] ?? "";
-              final lastMessage = convo["lastMessage"] ?? "";
+              final publisherName = data["publisherName"] ?? "";
+              final interestedUserName = data["interestedUserName"] ?? "";
+              final itemTitle = data["itemTitle"] ?? "";
+              final lastMessage = data["lastMessage"] ?? "";
 
-              final participants = List<String>.from(convo["participants"]);
-              final otherUserName = (currentUserId == convo["publisherId"])
+              final participants = (data["participants"] != null)
+                  ? List<String>.from(data["participants"])
+                  : [];
+
+              final otherUserName = (currentUserId == data["publisherId"])
                   ? interestedUserName
                   : publisherName;
 
+              final displayName = otherUserName.isNotEmpty
+                  ? "$otherUserName ($itemTitle)"
+                  : "Chat";
+
               return ListTile(
                 leading: const Icon(Icons.chat),
-                title: Text("$otherUserName • $itemTitle"),
+                title: Text(displayName),
                 subtitle: Text(
                   lastMessage.isNotEmpty ? lastMessage : "No messages yet",
                   maxLines: 1,
@@ -56,6 +65,7 @@ class InboxPage extends StatelessWidget {
                         currentUserId: currentUserId,
                         otherUserId: participants.firstWhere(
                           (id) => id != currentUserId,
+                          orElse: () => "",
                         ),
                       ),
                     ),
