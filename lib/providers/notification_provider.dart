@@ -12,11 +12,9 @@ class NotificationProvider with ChangeNotifier {
   StreamSubscription? _subscription;
   final Set<String> _seenIds = {};
   bool _isFirstEmission = true;
-  DateTime _watchStartTime = DateTime.now();
 
   NotificationProvider(this._notifService);
 
-  // formats meters into readable distance
   String _formatDistance(double meters) {
     if (meters < 1000) {
       return "${meters.round()}m";
@@ -39,10 +37,10 @@ class NotificationProvider with ChangeNotifier {
 
     _seenIds.clear();
     _isFirstEmission = true;
-    _watchStartTime = DateTime.now();
+
 
     _subscription = _foodItemApi
-        .getLocalFoodItems(lat, lng, radius, 'For You', dietaryTags)
+        .getLocalFoodItems(lat, lng, radius, 'All', dietaryTags)
         .listen((docs) {
       if (_isFirstEmission) {
         for (var doc in docs) {
@@ -61,7 +59,9 @@ class NotificationProvider with ChangeNotifier {
 
         if (item.userId == currentUserId) continue;
 
-        // calculate distance, fall back if item has no coordinates
+        // skip if the item's category doesn't match any of the user's tags
+        if (!dietaryTags.contains(item.category)) continue;
+
         String distanceText = "malapit sa'yo";
         if (item.latitude != null && item.longitude != null) {
           final distance = Geolocator.distanceBetween(
@@ -85,7 +85,7 @@ class NotificationProvider with ChangeNotifier {
 
   Future<void> setupNotifications() async {
     await _notifService.init();
-    await _notifService.requestPermission(); 
+    await _notifService.requestPermission();
   }
 
   void stopWatching() {
