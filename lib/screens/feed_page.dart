@@ -118,7 +118,7 @@ class _FeedPageState extends State<FeedPage> {
     super.dispose();
   }
 
-  String _getTimeAgo(DateTime? date) {
+ String _getTimeAgo(DateTime? date) {
     if (date == null) return "JUST NOW";
     Duration diff = DateTime.now().difference(date);
 
@@ -356,15 +356,50 @@ class _FeedPageState extends State<FeedPage> {
                           color: Colors.grey[300],
                         ),
                         clipBehavior: Clip.hardEdge,
-                        child:
-                            foodItem.imageUrl != null &&
-                                foodItem.imageUrl!.isNotEmpty
-                            ? Image.memory(
-                                base64Decode(foodItem.imageUrl!),
-                                fit: BoxFit.cover,
-                                errorBuilder: (c, e, s) => const Icon(
-                                  Icons.broken_image,
-                                  color: Colors.grey,
+                        child: foodItem.imageUrl != null && foodItem.imageUrl!.isNotEmpty
+                            ? GestureDetector(
+                                onTap: () {
+                                  showDialog(
+                                    context: context,
+                                    builder: (BuildContext context) => Dialog(
+                                      backgroundColor: Colors.transparent,
+                                      insetPadding: const EdgeInsets.all(10),
+                                      child: Stack(
+                                        alignment: Alignment.center,
+                                        children: [
+                                          InteractiveViewer(
+                                            panEnabled: true,
+                                            minScale: 0.5,
+                                            maxScale: 4.0,
+                                            child: Image.memory(
+                                              base64Decode(foodItem.imageUrl!),
+                                              fit: BoxFit.contain,
+                                            ),
+                                          ),
+                                          Positioned(
+                                            top: 0,
+                                            right: 0,
+                                            child: IconButton(
+                                              icon: const Icon(
+                                                Icons.cancel,
+                                                color: Colors.white,
+                                                size: 30,
+                                              ),
+                                              onPressed: () => Navigator.pop(context),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  );
+                                },
+                                child: Image.memory(
+                                  base64Decode(foodItem.imageUrl!),
+                                  fit: BoxFit.cover,
+                                  errorBuilder: (c, e, s) => const Icon(
+                                    Icons.broken_image,
+                                    color: Colors.grey,
+                                  ),
                                 ),
                               )
                             : const Icon(Icons.fastfood, color: Colors.grey),

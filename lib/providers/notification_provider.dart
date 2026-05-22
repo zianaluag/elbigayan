@@ -61,9 +61,6 @@ class NotificationProvider with ChangeNotifier {
 
         if (item.userId == currentUserId) continue;
 
-        if (item.createdAt != null &&
-            item.createdAt!.isBefore(_watchStartTime)) continue;
-
         // calculate distance, fall back if item has no coordinates
         String distanceText = "malapit sa'yo";
         if (item.latitude != null && item.longitude != null) {
@@ -84,6 +81,11 @@ class NotificationProvider with ChangeNotifier {
     }, onError: (e) {
       print('[notif] stream error: $e');
     });
+  }
+
+  Future<void> setupNotifications() async {
+    await _notifService.init();
+    await _notifService.requestPermission(); 
   }
 
   void stopWatching() {
