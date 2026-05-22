@@ -19,10 +19,15 @@ class MessageProvider with ChangeNotifier {
           .doc(conversationId)
           .collection("chats")
           .add(msg.toJson());
+      await _db.collection("messages").doc(conversationId).set({
+        "lastMessage": msg.text,
+        "lastTimestamp": msg.timestamp,
+      }, SetOptions(merge: true));
     } catch (e) {
       debugPrint("Error sending message: $e");
-    }
+      }
   }
+
 
   Stream<List<Message>> getMessagesStream(String conversationId) {
     return _db
@@ -69,14 +74,16 @@ class MessageProvider with ChangeNotifier {
     final convoId = _db.collection("messages").doc().id;
     await _db.collection("messages").doc(convoId).set({
       "participants": [publisherId, interestedUserId],
+      "publisherId": publisherId,
       "lastMessage": "",
       "lastTimestamp": DateTime.now(),
       "itemId": itemId,
-      "itemTitle": itemTitle,                   
-      "publisherName": publisherName,           
-      "interestedUserName": interestedUserName, 
+      "itemTitle": itemTitle,
+      "publisherName": publisherName,
+      "interestedUserName": interestedUserName,
     });
   }
+
 
   void stopListening() {
     _subscription?.cancel();
