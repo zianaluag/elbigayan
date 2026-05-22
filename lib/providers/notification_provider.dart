@@ -1,16 +1,14 @@
 import 'dart:async';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
-import '../api/firebase_food_item_api.dart';
 import '../api/notification_api.dart';
 import '../models/food_item_model.dart';
 
 class NotificationProvider with ChangeNotifier {
   final NotificationService _notifService;
-  final FirebaseFoodItemApi _foodItemApi = FirebaseFoodItemApi();
 
   StreamSubscription? _subscription;
-  final Set<String> _seenIds = {};
   bool _isFirstEmission = true;
 
   NotificationProvider(this._notifService);
@@ -35,47 +33,47 @@ class NotificationProvider with ChangeNotifier {
 
     if (!notifyNewItems || dietaryTags.isEmpty) return;
 
-    _seenIds.clear();
     _isFirstEmission = true;
 
-
-    _subscription = _foodItemApi
-        .getLocalFoodItems(lat, lng, radius, 'All', dietaryTags)
-        .listen((docs) {
+    _subscription = FirebaseFirestore.instance
+        .collection('food_items')
+        .snapshots()
+        .listen((snapshot) {
+      // skip the initial load so we only react to new posts
       if (_isFirstEmission) {
-        for (var doc in docs) {
-          _seenIds.add(doc.id);
-        }
         _isFirstEmission = false;
         return;
       }
 
-      for (var doc in docs) {
-        if (_seenIds.contains(doc.id)) continue;
-        _seenIds.add(doc.id);
+      for (final change in snapshot.docChanges) {
+        // only care about newly added documents
+        if (change.type != DocumentChangeType.added) continue;
 
-        final data = doc.data() as Map<String, dynamic>;
+        final data = change.doc.data() as Map<String, dynamic>;
         final item = FoodItem.fromJson(data);
 
+        // skip own posts
         if (item.userId == currentUserId) continue;
 
-        // skip if the item's category doesn't match any of the user's tags
+        // skip if category doesn't match any of the user's tags
         if (!dietaryTags.contains(item.category)) continue;
 
-        String distanceText = "malapit sa'yo";
-        if (item.latitude != null && item.longitude != null) {
-          final distance = Geolocator.distanceBetween(
-            lat,
-            lng,
-            item.latitude!,
-            item.longitude!,
-          );
-          distanceText = _formatDistance(distance);
-        }
+        // skip if item has no location
+        if (item.latitude == null || item.longitude == null) continue;
+
+        // skip if item is outside the user's discovery radius
+        final distanceInKm = Geolocator.distanceBetween(
+              lat,
+              lng,
+              item.latitude!,
+              item.longitude!,
+            ) /
+            1000;
+        if (distanceInKm > radius) continue;
 
         _notifService.showNewItem(
           "Nag-post ng ${item.title} si ${item.userName}!",
-          "Nasa $distanceText lang mula sa'yo!",
+          "Nasa ${_formatDistance(distanceInKm * 1000)} lang mula sa'yo!",
         );
       }
     }, onError: (e) {
@@ -91,7 +89,6 @@ class NotificationProvider with ChangeNotifier {
   void stopWatching() {
     _subscription?.cancel();
     _subscription = null;
-    _seenIds.clear();
     _isFirstEmission = true;
   }
 
