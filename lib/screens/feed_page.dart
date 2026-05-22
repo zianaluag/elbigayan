@@ -105,7 +105,7 @@ class _FeedPageState extends State<FeedPage> {
     if (diff.inMinutes > 0) {
       return diff.inMinutes == 1 ? "1 MIN AGO" : "${diff.inMinutes} MINS AGO";
     }
-      return "JUST NOW";
+    return "JUST NOW";
   }
 
   String _getExpiryDate(DateTime? date) {
@@ -1011,12 +1011,16 @@ class ScannerPage extends StatelessWidget {
           );
           final code = code_with_validation.substring(
             0,
-            code_with_validation.length - 8,
+            code_with_validation.length - 7,
           );
 
           cooldown = true;
 
           if (verification == "validqr") {
+            print(code);
+            print(code);
+            print(code);
+            print(code);
             context.read<FoodItemProvider>().completeStatus(code);
             Navigator.pop(context, code);
             return;
