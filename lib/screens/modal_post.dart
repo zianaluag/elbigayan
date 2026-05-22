@@ -28,6 +28,8 @@ class _PostModalState extends State<PostModal> {
   final TextEditingController _descController = TextEditingController();
   final TextEditingController _quantityController = TextEditingController();
 
+  bool _isPosting = false;
+
   String? _selectedCategory;
   DateTime? _selectedDate;
   String? _base64Image;
@@ -451,140 +453,154 @@ class _PostModalState extends State<PostModal> {
                     const SizedBox(width: 16),
                     Expanded(
                       child: ElevatedButton(
-                        onPressed: () async {
-                          if (_selectedDate == null) {
-                            Fluttertoast.showToast(
-                              msg: "Please pick an expiry date",
-                            );
-                            // ScaffoldMessenger.of(context).showSnackBar(
-                            //   const SnackBar(
-                            //     content: Text("Please pick an expiry date"),
-                            //   ),
-                            // );
-                            return;
-                          }
-                          if (_base64Image2 == null) {
-                            Fluttertoast.showToast(
-                              msg: "Please add TIMESTAMPED expiry date photo",
-                            );
-                            // ScaffoldMessenger.of(context).showSnackBar(
-
-                            //   const SnackBar(
-                            //     content: Text(
-                            //       "Please add TIMESTAMPED Expiry date",
-                            //     ),
-                            //   ),
-                            // );
-                            return;
-                          }
-
-                          if (_formKey.currentState!.validate()) {
-                            _formKey.currentState!.save();
-                            final currentUser = context
-                                .read<UserAuthProvider>()
-                                .currentUser!;
-                            String fetchedUserName =
-                                currentUser.displayName ??
-                                currentUser.email!.split('@')[0];
-
-                            try {
-                              DocumentSnapshot userDoc = await FirebaseFirestore
-                                  .instance
-                                  .collection('users')
-                                  .doc(currentUser.uid)
-                                  .get();
-                              if (userDoc.exists && userDoc.data() != null) {
-                                var data =
-                                    userDoc.data() as Map<String, dynamic>;
-                                if (data.containsKey('username') &&
-                                    data['username'].toString().isNotEmpty) {
-                                  fetchedUserName = data['username'];
-                                }
-                              }
-                            } catch (e) {
-                              debugPrint("Failed to fetch custom username: $e");
-                            }
-
-                            double? currentLat;
-                            double? currentLng;
-                            Map<String, dynamic>? currentGeo;
-                            String? currentAddress;
-                            try {
-                              bool serviceEnabled =
-                                  await Geolocator.isLocationServiceEnabled();
-                              if (serviceEnabled) {
-                                LocationPermission permission =
-                                    await Geolocator.checkPermission();
-                                if (permission == LocationPermission.denied) {
-                                  permission =
-                                      await Geolocator.requestPermission();
-                                }
-                                if (permission ==
-                                        LocationPermission.whileInUse ||
-                                    permission == LocationPermission.always) {
-                                  Position pos =
-                                      await Geolocator.getCurrentPosition(
-                                        desiredAccuracy: LocationAccuracy.low,
-                                      );
-                                  currentLat = pos.latitude;
-                                  currentLng = pos.longitude;
-                                  GeoFirePoint firePoint = GeoFirePoint(
-                                    GeoPoint(currentLat, currentLng),
+                        onPressed: _isPosting
+                            ? null
+                            : () async {
+                                if (_selectedDate == null) {
+                                  Fluttertoast.showToast(
+                                    msg: "Please pick an expiry date",
                                   );
-                                  currentGeo = firePoint.data;
+                                  return;
+                                }
+                                if (_base64Image2 == null) {
+                                  Fluttertoast.showToast(
+                                    msg:
+                                        "Please add TIMESTAMPED expiry date photo",
+                                  );
+                                  return;
+                                }
 
-                                  List<Placemark> placemarks =
-                                      await placemarkFromCoordinates(
-                                        currentLat,
-                                        currentLng,
+                                if (_formKey.currentState!.validate()) {
+                                  _formKey.currentState!.save();
+
+                                  setState(() {
+                                    _isPosting = true;
+                                  });
+
+                                  try {
+                                    final currentUser = context
+                                        .read<UserAuthProvider>()
+                                        .currentUser!;
+                                    String fetchedUserName =
+                                        currentUser.displayName ??
+                                        currentUser.email!.split('@')[0];
+
+                                    try {
+                                      DocumentSnapshot userDoc =
+                                          await FirebaseFirestore.instance
+                                              .collection('users')
+                                              .doc(currentUser.uid)
+                                              .get();
+                                      if (userDoc.exists &&
+                                          userDoc.data() != null) {
+                                        var data =
+                                            userDoc.data()
+                                                as Map<String, dynamic>;
+                                        if (data.containsKey('username') &&
+                                            data['username']
+                                                .toString()
+                                                .isNotEmpty) {
+                                          fetchedUserName = data['username'];
+                                        }
+                                      }
+                                    } catch (e) {
+                                      debugPrint(
+                                        "Failed to fetch custom username: $e",
                                       );
-                                  if (placemarks.isNotEmpty) {
-                                    Placemark place = placemarks[0];
-                                    currentAddress =
-                                        "${place.locality}, ${place.administrativeArea}";
-                                  } else {
-                                    currentAddress = "Unknown Location";
+                                    }
+
+                                    double? currentLat;
+                                    double? currentLng;
+                                    Map<String, dynamic>? currentGeo;
+                                    String? currentAddress;
+                                    try {
+                                      bool serviceEnabled =
+                                          await Geolocator.isLocationServiceEnabled();
+                                      if (serviceEnabled) {
+                                        LocationPermission permission =
+                                            await Geolocator.checkPermission();
+                                        if (permission ==
+                                            LocationPermission.denied) {
+                                          permission =
+                                              await Geolocator.requestPermission();
+                                        }
+                                        if (permission ==
+                                                LocationPermission.whileInUse ||
+                                            permission ==
+                                                LocationPermission.always) {
+                                          Position pos =
+                                              await Geolocator.getCurrentPosition(
+                                                desiredAccuracy:
+                                                    LocationAccuracy.low,
+                                              );
+                                          currentLat = pos.latitude;
+                                          currentLng = pos.longitude;
+                                          GeoFirePoint firePoint = GeoFirePoint(
+                                            GeoPoint(currentLat, currentLng),
+                                          );
+                                          currentGeo = firePoint.data;
+
+                                          List<Placemark> placemarks =
+                                              await placemarkFromCoordinates(
+                                                currentLat,
+                                                currentLng,
+                                              );
+                                          if (placemarks.isNotEmpty) {
+                                            Placemark place = placemarks[0];
+                                            currentAddress =
+                                                "${place.locality}, ${place.administrativeArea}";
+                                          } else {
+                                            currentAddress = "Unknown Location";
+                                          }
+                                        }
+                                      }
+                                    } catch (e) {
+                                      debugPrint("Location fetch failed: $e");
+                                    }
+
+                                    if (!context.mounted) return;
+
+                                    FoodItem temp = FoodItem(
+                                      userId: currentUser.uid,
+                                      userName: fetchedUserName,
+                                      title: _titleController.text.trim(),
+                                      description: _descController.text.trim(),
+                                      category: _selectedCategory!,
+                                      quantity: _quantityController.text.trim(),
+                                      expirationDate: _selectedDate!,
+                                      createdAt: widget.type == 'Add'
+                                          ? DateTime.now()
+                                          : widget.item!.createdAt,
+                                      imageUrl: _base64Image,
+                                      imageUrl2: _base64Image2,
+                                      latitude: currentLat,
+                                      longitude: currentLng,
+                                      geo: currentGeo,
+                                      address: currentAddress,
+                                    );
+
+                                    if (widget.type == 'Add') {
+                                      await context
+                                          .read<FoodItemProvider>()
+                                          .addFoodItem(temp);
+                                    } else {
+                                      await context
+                                          .read<FoodItemProvider>()
+                                          .editFoodItem(widget.item!.id!, temp);
+                                    }
+
+                                    if (mounted) {
+                                      Navigator.pop(context);
+                                    }
+                                  } catch (e) {
+                                    if (mounted) {
+                                      setState(() {
+                                        _isPosting = false;
+                                      });
+                                    }
                                   }
                                 }
-                              }
-                            } catch (e) {
-                              debugPrint("Location fetch failed: $e");
-                            }
-
-                            if (!context.mounted) return;
-
-                            FoodItem temp = FoodItem(
-                              userId: currentUser.uid,
-                              userName: fetchedUserName,
-                              title: _titleController.text.trim(),
-                              description: _descController.text.trim(),
-                              category: _selectedCategory!,
-                              quantity: _quantityController.text.trim(),
-                              expirationDate: _selectedDate!,
-                              createdAt: widget.type == 'Add'
-                                  ? DateTime.now()
-                                  : widget.item!.createdAt,
-                              imageUrl: _base64Image,
-                              imageUrl2: _base64Image2,
-                              latitude: currentLat,
-                              longitude: currentLng,
-                              geo: currentGeo,
-                              address: currentAddress,
-                            );
-
-                            if (widget.type == 'Add') {
-                              context.read<FoodItemProvider>().addFoodItem(
-                                temp,
-                              );
-                            } else {
-                              context.read<FoodItemProvider>().editFoodItem(
-                                widget.item!.id!,
-                                temp,
-                              );
-                            }
-                            Navigator.pop(context);
-                          }
-                        },
+                              },
                         style: ElevatedButton.styleFrom(
                           backgroundColor: const Color(0xFF8B3A3A),
                           foregroundColor: Colors.white,
@@ -593,13 +609,22 @@ class _PostModalState extends State<PostModal> {
                             borderRadius: BorderRadius.circular(4),
                           ),
                         ),
-                        child: Text(
-                          widget.type == 'Add' ? 'PUBLISH' : 'UPDATE',
-                          style: const TextStyle(
-                            fontWeight: FontWeight.bold,
-                            letterSpacing: 1.2,
-                          ),
-                        ),
+                        child: _isPosting
+                            ? const SizedBox(
+                                height: 20,
+                                width: 20,
+                                child: CircularProgressIndicator(
+                                  color: Colors.white,
+                                  strokeWidth: 2,
+                                ),
+                              )
+                            : Text(
+                                widget.type == 'Add' ? 'PUBLISH' : 'UPDATE',
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                  letterSpacing: 1.2,
+                                ),
+                              ),
                       ),
                     ),
                   ],
