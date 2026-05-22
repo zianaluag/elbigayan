@@ -36,18 +36,24 @@ class _MessagingPageState extends State<MessagingPage> {
               .snapshots(),
           builder: (context, snapshot) {
             if (!snapshot.hasData) return const Text("Loading...");
-            final data = snapshot.data!.data() as Map<String, dynamic>;
-            final itemTitle = data["itemTitle"] ?? "";
-            final publisherName = data["publisherName"] ?? "";
-            final interestedUserName = data["interestedUserName"] ?? "";
-            final participants = List<String>.from(data["participants"]);
+            final data = snapshot.data!.data() as Map<String, dynamic>?;
 
-  
-            final otherUserName = (widget.currentUserId == participants[0])
+            final itemTitle = data?["itemTitle"] ?? "";
+            final publisherName = data?["publisherName"] ?? "";
+            final interestedUserName = data?["interestedUserName"] ?? "";
+            final participants = (data?["participants"] != null)
+                ? List<String>.from(data?["participants"])
+                : [widget.currentUserId, widget.otherUserId];
+
+            final otherUserName = (widget.currentUserId == participants.first)
                 ? interestedUserName
                 : publisherName;
 
-            return Text("$otherUserName • $itemTitle");
+            final displayName = otherUserName.isNotEmpty
+                ? "$otherUserName • $itemTitle"
+                : "Chat";
+
+            return Text(displayName);
           },
         ),
       ),
