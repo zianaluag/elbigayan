@@ -77,7 +77,6 @@ class _FeedPageState extends State<FeedPage> {
           _myDietaryTags,
         );
 
-        // start watching for new matching items after profile is loaded
         if (_myLat != null && _myLng != null) {
           context.read<NotificationProvider>().startWatching(
             currentUserId: widget.user.uid,
@@ -95,11 +94,18 @@ class _FeedPageState extends State<FeedPage> {
   String _getTimeAgo(DateTime? date) {
     if (date == null) return "JUST NOW";
     Duration diff = DateTime.now().difference(date);
+
     if (diff.isNegative) return "JUST NOW";
-    if (diff.inDays > 0) return "${diff.inDays} DAY AGO";
-    if (diff.inHours > 0) return "${diff.inHours} HR AGO";
-    if (diff.inMinutes > 0) return "${diff.inMinutes} MIN AGO";
-    return "JUST NOW";
+    if (diff.inDays > 0) {
+      return diff.inDays == 1 ? "1 DAY AGO" : "${diff.inDays} DAYS AGO";
+    }
+    if (diff.inHours > 0) {
+      return diff.inHours == 1 ? "1 HR AGO" : "${diff.inHours} HRS AGO";
+    }
+    if (diff.inMinutes > 0) {
+      return diff.inMinutes == 1 ? "1 MIN AGO" : "${diff.inMinutes} MINS AGO";
+    }
+      return "JUST NOW";
   }
 
   String _getExpiryDate(DateTime? date) {
@@ -192,6 +198,63 @@ class _FeedPageState extends State<FeedPage> {
 
   Widget _buildFeed(List<DocumentSnapshot> docs, bool isMyPostsTab) {
     List<DocumentSnapshot> sortedDocs = List.from(docs);
+
+    sortedDocs.sort((a, b) {
+      var dataA = a.data() as Map<String, dynamic>;
+      var dataB = b.data() as Map<String, dynamic>;
+
+      if (isMyPostsTab) {
+        List interestedA = dataA['interestedUsers'] ?? [];
+        List interestedB = dataB['interestedUsers'] ?? [];
+
+        bool aHasRequests = interestedA.isNotEmpty;
+        bool bHasRequests = interestedB.isNotEmpty;
+
+        if (aHasRequests && !bHasRequests) return -1;
+        if (!aHasRequests && bHasRequests) return 1;
+
+        Timestamp? timeA = dataA['createdAt'];
+        Timestamp? timeB = dataB['createdAt'];
+        if (timeA != null && timeB != null) return timeB.compareTo(timeA);
+        return 0;
+      } else {
+        bool aMatches = _myDietaryTags.contains(dataA['category']);
+        bool bMatches = _myDietaryTags.contains(dataB['category']);
+
+        if (aMatches && !bMatches) return -1;
+        if (!aMatches && bMatches) return 1;
+
+        if (_myLat != null && _myLng != null) {
+          double latA = dataA['latitude'] ?? 0.0;
+          double lngA = dataA['longitude'] ?? 0.0;
+          double latB = dataB['latitude'] ?? 0.0;
+          double lngB = dataB['longitude'] ?? 0.0;
+
+          if (latA != 0.0 && latB != 0.0) {
+            double distA = Geolocator.distanceBetween(
+              _myLat!,
+              _myLng!,
+              latA,
+              lngA,
+            );
+            double distB = Geolocator.distanceBetween(
+              _myLat!,
+              _myLng!,
+              latB,
+              lngB,
+            );
+
+            int distanceComparison = distA.compareTo(distB);
+            if (distanceComparison != 0) return distanceComparison;
+          }
+        }
+
+        Timestamp? timeA = dataA['createdAt'];
+        Timestamp? timeB = dataB['createdAt'];
+        if (timeA != null && timeB != null) return timeB.compareTo(timeA);
+        return 0;
+      }
+    });
 
     return ListView.builder(
       padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 10),

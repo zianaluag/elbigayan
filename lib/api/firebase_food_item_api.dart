@@ -36,9 +36,7 @@ class FirebaseFoodItemApi {
       geopointFrom: (data) =>
           (data['geo'] as Map<String, dynamic>)['geopoint'] as GeoPoint,
       queryBuilder: (query) {
-        if (categoryFilter == 'For You' && userTags.isNotEmpty) {
-          return query.where('category', whereIn: userTags);
-        } else if (categoryFilter != 'All' && categoryFilter != 'For You') {
+        if (categoryFilter != 'All') {
           return query.where('category', isEqualTo: categoryFilter);
         }
         return query;
