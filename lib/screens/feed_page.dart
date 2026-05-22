@@ -15,6 +15,7 @@ import 'verification_page.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import '../providers/message_provider.dart';
+import 'dart:async';
 
 class FeedPage extends StatefulWidget {
   final User user;
@@ -43,11 +44,14 @@ class _FeedPageState extends State<FeedPage> {
   ];
   bool _isUserVerified = false;
   bool _notifyNewItems = true;
+  // live listener so verified status updates without leaving the feed
+  StreamSubscription<DocumentSnapshot>? _verificationSub;
 
   @override
   void initState() {
     super.initState();
     _loadUserProfileData();
+    _listenToVerification();
   }
 
   Future<void> _loadUserProfileData() async {
@@ -91,6 +95,27 @@ class _FeedPageState extends State<FeedPage> {
         }
       }
     }
+  }
+
+  // keep _isUserVerified in sync with the user doc in firestore
+  void _listenToVerification() {
+    _verificationSub = FirebaseFirestore.instance
+        .collection("users")
+        .doc(widget.user.uid)
+        .snapshots()
+        .listen((doc) {
+      if (!mounted || !doc.exists) return;
+      final data = doc.data() as Map<String, dynamic>;
+      setState(() {
+        _isUserVerified = data['isVerified'] ?? false;
+      });
+    });
+  }
+
+  @override
+  void dispose() {
+    _verificationSub?.cancel();
+    super.dispose();
   }
 
   String _getTimeAgo(DateTime? date) {
