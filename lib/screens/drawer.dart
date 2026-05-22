@@ -68,6 +68,9 @@ class _DrawerWidgetState extends State<DrawerWidget> {
             onTap: () async {
               context.read<FoodItemProvider>().clearFoodItems();
               await FirebaseAuth.instance.signOut();
+              if (context.mounted) {
+                Navigator.popUntil(context, ModalRoute.withName('/'));
+              }
             },
           ),
         ],
